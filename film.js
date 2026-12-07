@@ -23,6 +23,11 @@ export const tone = id => (+String(id).replace(/\D/g, '') || 0) % 10
 export const motif = g => { const t = g.join(' ').toLowerCase(); return /science|fantasy|space/.test(t) ? 'moon' : /horror|supernatural/.test(t) ? 'eye' : /crime|thriller|action|war|heist/.test(t) ? 'slash' : /comedy|romance|animat|family|musical/.test(t) ? 'dots' : 'sun' }
 const arr = v => v == null ? [] : Array.isArray(v) ? v : [v]
 const names = v => arr(v).map(x => typeof x === 'string' ? x : x?.name).filter(Boolean)
+const people = v => arr(v).map(x => typeof x === 'string' ? { name: x } : x).filter(p => p?.name)
+// a person's page: person.html?uri=<Wikidata URI>, next to this module (same site: a plain path); the pane build puts
+// the site's absolute URL here, since the pane runs on other sites
+const PERSON = new URL('person.html', import.meta.url)
+export const personHref = uri => (PERSON.origin === globalThis.location?.origin ? PERSON.pathname : PERSON.href) + '?uri=' + uri
 
 export async function loadFilm (input, { fetch: f = fetch } = {}) {
   const id = qid(input)
@@ -52,7 +57,7 @@ export function renderFilm (movie, doc = document) {
   const mins = +(String(movie.duration || '').match(/PT(\d+)M/) || [])[1] || 0
   const runtime = mins ? (mins >= 60 ? `${Math.floor(mins / 60)} h ${mins % 60} min` : `${mins} min`) : ''
   const scores = arr(movie.review).map(r => ({ value: r.reviewRating?.ratingValue, by: r.author?.name || 'unknown' })).filter(s => s.value != null)
-  const directors = names(movie.director), countries = names(movie.countryOfOrigin), genres = names(movie.genre)
+  const directors = names(movie.director), dirPeople = people(movie.director), countries = names(movie.countryOfOrigin), genres = names(movie.genre)
   const cast = names(movie.actor)
   const desc = movie.description
   const same = arr(movie.sameAs)
@@ -75,7 +80,10 @@ export function renderFilm (movie, doc = document) {
 
   const link = (href, text, title) => el('a', { class: 'wf-pill', href, title }, text, el('span', { class: 'wf-ext', 'aria-hidden': 'true' }, '↗'))
   const stat = (k, v, small) => v ? el('div', {}, el('dt', {}, k), el('dd', {}, v, small ? el('small', {}, small) : null)) : null
-  const person = (k, v) => v && v.length ? el('div', {}, el('dt', {}, k), el('dd', {}, v.join(', '))) : null
+  // a name, linked to its person page when it carries a Wikidata URI
+  const who = p => /wikidata\.org\/entity\/Q\d+$/.test(p['@id'] || '') ? el('a', { href: personHref(p['@id']) }, p.name) : p.name
+  const whos = list => list.flatMap((p, i) => i ? [', ', who(p)] : [who(p)])
+  const person = (k, v) => v && v.length ? el('div', {}, el('dt', {}, k), el('dd', {}, whos(v))) : null
   const wd = same.find(u => /wikidata\.org\/entity\//.test(u)) || movie['@id']
 
   return el('article', { class: `wf-film tone-${tone(id)}`, 'data-wikidata': id || null },
@@ -83,7 +91,7 @@ export function renderFilm (movie, doc = document) {
       el('div', { class: 'wf-hero-text' },
         el('p', { class: 'wf-eyebrow' }, ['Film', year, countries.slice(0, 2).join(', ') + (countries.length > 2 ? ' +' + (countries.length - 2) : '')].filter(Boolean).join(' · ')),
         el('h1', { class: name.length > 16 ? 'is-long' : null }, name),
-        directors.length ? el('p', { class: 'wf-by' }, el('span', { class: 'wf-k' }, 'Directed by '), el('b', {}, directors.join(', '))) : null,
+        directors.length ? el('p', { class: 'wf-by' }, el('span', { class: 'wf-k' }, 'Directed by '), el('b', {}, whos(dirPeople))) : null,
         // the short description, unless it only repeats the year and director shown above it
         desc && !directors.some(d => desc.includes(d)) ? el('p', { class: 'wf-line' }, desc[0].toUpperCase() + desc.slice(1)) : null,
         cast.length ? el('p', { class: 'wf-starring' }, el('span', { class: 'wf-k' }, 'Starring '),
@@ -102,11 +110,11 @@ export function renderFilm (movie, doc = document) {
         stat('Year', year), stat('Runtime', runtime), stat('Released', released, released ? 'first release' : ''),
         stat('Language', names(movie.inLanguage).join(', ')), stat('Country', countries[0], countries.length > 1 ? 'and ' + countries.slice(1).join(', ') : '')),
       el('dl', { class: 'wf-people' },
-        person('Directed by', directors), person('Written by', names(movie.author)), person('Music by', names(movie.musicBy)),
-        person('Based on', names(movie.isBasedOn)), person('Series', names(movie.isPartOf))),
+        person('Directed by', dirPeople), person('Written by', people(movie.author)), person('Music by', people(movie.musicBy)),
+        person('Based on', people(movie.isBasedOn).map(p => ({ name: p.name }))), person('Series', people(movie.isPartOf).map(p => ({ name: p.name })))),
       cast.length ? el('section', { class: 'wf-block' }, el('h2', {}, 'Cast'),
-        el('ul', { class: 'wf-cast' }, cast.map(c => el('li', {},
-          el('span', { class: 'wf-ini', 'aria-hidden': 'true' }, c.split(/\s+/).map(w => w[0]).filter(Boolean).slice(0, 2).join('')), el('span', {}, c)))),
+        el('ul', { class: 'wf-cast' }, people(movie.actor).map(c => el('li', {},
+          el('span', { class: 'wf-ini', 'aria-hidden': 'true' }, c.name.split(/\s+/).map(w => w[0]).filter(Boolean).slice(0, 2).join('')), el('span', {}, who(c))))),
         el('p', { class: 'wf-note' }, 'In Wikidata’s order, not billing order.')) : null,
       el('p', { class: 'wf-foot' }, 'Data from Wikidata (CC0)', id ? [', item ', el('a', { href: 'https://www.wikidata.org/wiki/' + id }, id)] : null, '.')))
 }

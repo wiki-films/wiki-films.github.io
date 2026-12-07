@@ -15,6 +15,8 @@ const strip = src => src
   .replace(/^export \{[^}]*\}\s*$/gm, '')
   .replace(/^export (const|function|async function|let) /gm, '$1 ')
 const lib = strip(read('wikidata-schema.js')) + '\n' + strip(read('film.js'))
+  // person links: the pane runs on other sites, so always the site's own person page
+  .replace(/^const PERSON = .*$/m, `const PERSON = new URL('${SITE}person.html')`)
 
 // the page CSS, scoped to the pane: @font-face stays global (absolute font URLs), everything else nested under .wf-pane
 const html = read('index.html')

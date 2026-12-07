@@ -171,6 +171,8 @@ h1, h2 { font-family: var(--display); font-weight: 600; letter-spacing: -0.015em
 .wf-stats dd small { display: block; font-family: var(--text); font-size: 12.5px; font-weight: 400; color: var(--muted); margin-top: 3px; letter-spacing: 0; }
 .wf-people { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: 18px 2px 0; }
 .wf-people dd { margin: 2px 0 0; font-weight: 500; }
+.wf-people a, .wf-by a, .wf-cast a { color: inherit; text-decoration-color: var(--line-strong); }
+.wf-people a:hover, .wf-by a:hover, .wf-cast a:hover { color: var(--accent-ink); text-decoration-color: currentColor; }
 .wf-block { margin-top: 36px; }
 .wf-block > h2 { font-size: 26px; line-height: 1.15; margin: 0 0 16px; }
 .wf-cast { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
@@ -258,16 +260,16 @@ h1, h2 { font-family: var(--display); font-weight: 600; letter-spacing: -0.015em
   <div class="wf-wrap wf-picks-inner">
     <span class="wf-picks-label">Pick a film <span aria-hidden="true">→</span><small>Top 10 of 2026</small></span>
     <ol id="picks">
-      <li><a class="wf-pick" href="?uri=Q131547207"><span class="wf-pick-n">1</span>The Odyssey</a></li>
-      <li><a class="wf-pick" href="?uri=Q107105860"><span class="wf-pick-n">2</span>Project Hail Mary</a></li>
-      <li><a class="wf-pick" href="?uri=Q113244935"><span class="wf-pick-n">3</span>Spider-Man: Brand New Day</a></li>
-      <li><a class="wf-pick" href="?uri=Q136163067"><span class="wf-pick-n">4</span>Obsession</a></li>
-      <li><a class="wf-pick" href="?uri=Q139665886"><span class="wf-pick-n">5</span>Voicemails for Isabelle</a></li>
-      <li><a class="wf-pick" href="?uri=Q113641997"><span class="wf-pick-n">6</span>Toy Story 5</a></li>
-      <li><a class="wf-pick" href="?uri=Q126405648"><span class="wf-pick-n">7</span>The Sheep Detectives</a></li>
-      <li><a class="wf-pick" href="?uri=Q116677364"><span class="wf-pick-n">8</span>Michael</a></li>
-      <li><a class="wf-pick" href="?uri=Q125447555"><span class="wf-pick-n">9</span>Avatar Aang: The Last Airbender</a></li>
-      <li><a class="wf-pick" href="?uri=Q128798957"><span class="wf-pick-n">10</span>Hoppers</a></li>
+      <li><a class="wf-pick" href="?uri=http://www.wikidata.org/entity/Q131547207"><span class="wf-pick-n">1</span>The Odyssey</a></li>
+      <li><a class="wf-pick" href="?uri=http://www.wikidata.org/entity/Q107105860"><span class="wf-pick-n">2</span>Project Hail Mary</a></li>
+      <li><a class="wf-pick" href="?uri=http://www.wikidata.org/entity/Q113244935"><span class="wf-pick-n">3</span>Spider-Man: Brand New Day</a></li>
+      <li><a class="wf-pick" href="?uri=http://www.wikidata.org/entity/Q136163067"><span class="wf-pick-n">4</span>Obsession</a></li>
+      <li><a class="wf-pick" href="?uri=http://www.wikidata.org/entity/Q139665886"><span class="wf-pick-n">5</span>Voicemails for Isabelle</a></li>
+      <li><a class="wf-pick" href="?uri=http://www.wikidata.org/entity/Q113641997"><span class="wf-pick-n">6</span>Toy Story 5</a></li>
+      <li><a class="wf-pick" href="?uri=http://www.wikidata.org/entity/Q126405648"><span class="wf-pick-n">7</span>The Sheep Detectives</a></li>
+      <li><a class="wf-pick" href="?uri=http://www.wikidata.org/entity/Q116677364"><span class="wf-pick-n">8</span>Michael</a></li>
+      <li><a class="wf-pick" href="?uri=http://www.wikidata.org/entity/Q125447555"><span class="wf-pick-n">9</span>Avatar Aang: The Last Airbender</a></li>
+      <li><a class="wf-pick" href="?uri=http://www.wikidata.org/entity/Q128798957"><span class="wf-pick-n">10</span>Hoppers</a></li>
     </ol>
   </div>
 </nav>
@@ -311,7 +313,7 @@ const mark = id => picks.forEach(p => {
 async function show (value) {
   const id = qid(value) || byName(value)
   if (!id) { out.replaceChildren(message('wf-err', 'Pick a 2026 film, or give a Wikidata URI or Q-id (like Q104123).')); return }
-  history.replaceState(null, '', '?uri=' + encodeURIComponent('http://www.wikidata.org/entity/' + id))
+  history.replaceState(null, '', '?uri=http://www.wikidata.org/entity/' + id)
   mark(id)
   const known = picks.find(p => p.id === id)?.name
   input.value = known || id

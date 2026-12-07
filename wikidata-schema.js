@@ -38,7 +38,7 @@ const vals = (ent, p) => (ent.claims?.[p] || [])
   .sort((a, b) => (b.rank === 'preferred') - (a.rank === 'preferred'))
 const reviewerOf = c => c.qualifiers?.P447?.[0]?.datavalue?.value?.id
 // a Wikidata time value as an ISO date, as precise as Wikidata says (year 9, month 10, day 11)
-const isoDate = v => { const t = v.time.slice(1); return v.precision >= 11 ? t.slice(0, 10) : v.precision === 10 ? t.slice(0, 7) : t.slice(0, 4) }
+export const isoDate = v => { const t = v.time.slice(1); return v.precision >= 11 ? t.slice(0, 10) : v.precision === 10 ? t.slice(0, 7) : t.slice(0, 4) }
 
 // the ids of the linked items toMovie names, most important first (for one batched label request)
 export function linkedIds (ent, limit = 50) {

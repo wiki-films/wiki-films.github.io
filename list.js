@@ -3,7 +3,7 @@
 //   import { yearIds, loadFilms, toItemList, renderItems } from './list.js'
 //   const ids = await yearIds(2026)              // our chart order: Wikidata ids from years/2026.json
 //   const items = await loadFilms(ids, 0, 20)     // schema.org ListItems (positions 1–20), each a Movie with its Wikidata URI as @id
-//   grid.append(...renderItems(items))            // small covers linking to index.html?uri=<Qid> (styles: year.html)
+//   grid.append(...renderItems(items))            // small covers linking to index.html?uri=<Wikidata URI> (styles: year.html)
 //   toItemList(items, 2026)                       // the schema.org ItemList (JSON-LD)
 //
 // The films and their order come from years/<YYYY>.json (Wikidata ids only). Their facts come from Wikidata, a batch
@@ -94,7 +94,7 @@ export function renderItems (items, doc = document) {
         el('span', { class: 'wf-p-kicker' }, ['Film', year].filter(Boolean).join(' · ')),
         el('span', { class: 'wf-p-title', style: `--tl:${longest}` }, m.name),
         el('span', { class: 'wf-p-foot' }, dirs[0] || id))
-    return el('li', {}, el('a', { class: `wf-tile tone-${tone(id)}`, href: 'index.html?uri=' + id },
+    return el('li', {}, el('a', { class: `wf-tile tone-${tone(id)}`, href: 'index.html?uri=' + m['@id'] },
       cover,
       el('span', { class: 'wf-tile-name' }, el('span', { class: 'wf-tile-n' }, position + '.'), ' ', m.name),
       el('span', { class: 'wf-tile-meta' }, [year, dirs.slice(0, 2).join(', ')].filter(Boolean).join(' · '))))

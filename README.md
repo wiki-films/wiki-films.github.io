@@ -2,7 +2,7 @@
 
 Any film from [Wikidata](https://www.wikidata.org/), rendered simply from its own data.
 
-**Try it:** `https://wiki-films.github.io/` opens on The Odyssey, with the 2026 top 10 to pick from, or give any Wikidata film URI or Q-id: `?uri=Q104123` (Pulp Fiction).
+**Try it:** `https://wiki-films.github.io/` opens on The Odyssey, with the 2026 top 10 to pick from, or give any Wikidata film URI: `?uri=http://www.wikidata.org/entity/Q104123` (Pulp Fiction). The `uri` parameter is always the full Wikidata entity URI; a bare Q-id typed in is accepted and the address is rewritten to the full URI.
 
 - **The data stays in its original form.** The page fetches the film's entity straight from Wikidata (`Special:EntityData/<id>.json`), shows it as it comes, and renders a page from it: a hero with the title, year, director and cast, the facts, critics' scores and links. When Wikidata has a poster on Commons (P3383) it is shown; otherwise a typographic cover is drawn from the title, year and director. Nothing is copied or reshaped into a database of ours.
 - **Two small modules, schema.org in the middle.**
@@ -26,6 +26,14 @@ Any film from [Wikidata](https://www.wikidata.org/), rendered simply from its ow
 - **The list is ours, the facts are Wikidata's.** `years/<YYYY>.json` holds only Wikidata ids, in order. The page shows the first 20, then 20 more per "Show more", numbered in that order.
 - **Small requests:** each batch of 20 is two Wikidata calls (the films, then the names of their directors and genres). Nothing is retried on its own; if Wikidata is busy the page says so and offers Retry.
 - [`list.js`](list.js): `yearIds(year)` reads the list, `loadFilms(ids, start, 20)` fetches a batch as schema.org `ListItem`s of `Movie`s (built with `wikidata-schema.js`, Wikidata URI as `@id`), `toItemList` makes the `ItemList` embedded in the page as JSON-LD, `renderItems` draws the covers.
+
+## People
+
+[`person.html?uri=http://www.wikidata.org/entity/Q25191`](https://wiki-films.github.io/person.html?uri=http://www.wikidata.org/entity/Q25191) shows a director or actor: name, short description, born and died (date, place), up to three occupations, links to Wikidata and Wikipedia, and their films as small covers, newest first. On the film card, the names of the director, writers, composer and cast link here.
+
+- **Wikidata and Commons only.** The person's entity, one batched call for the names of their places and occupations, one Commons call for their photo (P18) with its author and licence, and one small SPARQL query for the films where they are director (P57) or cast (P161), 24 at most. Four requests; the films query is a reverse lookup on one person and answers in about a second.
+- **The photo keeps its licence.** It is shown only when the licence is free (CC0, public domain, CC BY, CC BY-SA), with the credit under it: "Photo: author, licence, via Wikimedia Commons", linking the file page. Otherwise the person's initials stand in.
+- [`person.js`](person.js): `loadPerson(id)` returns a schema.org `Person` (JSON-LD, embedded in the page), `loadFilmsOf(id)` the films, `renderPerson` and `renderFilms` draw them.
 
 Part of a small family of independent projects built on Wikidata: wiki-films, wiki-tv, wiki-music, wiki-books.
 
