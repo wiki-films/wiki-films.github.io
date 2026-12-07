@@ -232,6 +232,7 @@ h1, h2 { font-family: var(--display); font-weight: 600; letter-spacing: -0.015em
   .wf-ini { width: 30px; height: 30px; font-size: 12.5px; }
 }
 </style>
+<script type="application/ld+json" id="ld">{}</script>
 </head>
 <body>
 <header class="wf-top">
@@ -265,6 +266,10 @@ h1, h2 { font-family: var(--display); font-weight: 600; letter-spacing: -0.015em
 <main>
   <div id="out"></div>
   <div class="wf-wrap">
+    <details class="wf-raw" id="rawld">
+      <summary>schema.org <small>the Movie as JSON-LD, built by <a href="wikidata-schema.js">wikidata-schema.js</a></small></summary>
+      <pre id="ldjson"></pre>
+    </details>
     <details class="wf-raw" id="raw" hidden>
       <summary>Original data <small>Wikidata JSON, as it comes</small></summary>
       <div class="wf-raw-bar"><span id="rawsize"></span><a id="rawlink" href="#">Open the source ↗</a></div>
@@ -280,7 +285,7 @@ h1, h2 { font-family: var(--display); font-weight: 600; letter-spacing: -0.015em
 </footer>
 <script type="module">
 // SPDX-License-Identifier: AGPL-3.0-or-later. Copyright (c) 2026 Melvin Carvalho
-import { loadFilm, renderFilm, qid, tone, filmName } from './film.js'
+import { loadFilm, renderFilm, qid, tone } from './film.js'
 const $ = id => document.getElementById(id)
 const out = $('out'), raw = $('raw'), input = $('q')
 const picks = [...document.querySelectorAll('#picks a')].map(a => ({ a, id: qid(a.getAttribute('href')), name: a.lastChild.textContent }))
@@ -305,8 +310,10 @@ async function show (value) {
   out.replaceChildren(message('wf-wait', 'Loading ' + (known || id) + ' from Wikidata…')); raw.hidden = true
   try {
     const data = await loadFilm(id)
-    const name = filmName(data.entity, id)
-    out.replaceChildren(renderFilm(data))
+    const name = data.movie.name
+    out.replaceChildren(renderFilm(data.movie))
+    $('ld').textContent = JSON.stringify(data.movie, null, 2)
+    $('ldjson').textContent = JSON.stringify(data.movie, null, 2)
     const json = JSON.stringify(data.entity, null, 2)
     $('json').textContent = json
     $('rawsize').textContent = `${id} · ${Math.round(json.length / 1024)} KB · ${Object.keys(data.entity.claims || {}).length} properties`

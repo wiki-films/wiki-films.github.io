@@ -5,13 +5,17 @@ Any film from [Wikidata](https://www.wikidata.org/), rendered simply from its ow
 **Try it:** `https://wiki-films.github.io/` opens on The Odyssey, with the 2026 top 10 to pick from, or give any Wikidata film URI or Q-id: `?uri=Q104123` (Pulp Fiction).
 
 - **The data stays in its original form.** The page fetches the film's entity straight from Wikidata (`Special:EntityData/<id>.json`), shows it as it comes, and renders a page from it: a hero with the title, year, director and cast, the facts, critics' scores and links. When Wikidata has a poster on Commons (P3383) it is shown; otherwise a typographic cover is drawn from the title, year and director. Nothing is copied or reshaped into a database of ours.
-- **One small module.** [`film.js`](film.js) has two functions, `loadFilm(id)` and `renderFilm(data)`. No framework, no build step, no dependencies. Use it in any page (the look is the `<style>` block in index.html):
+- **Two small modules, schema.org in the middle.**
+  - [`wikidata-schema.js`](wikidata-schema.js): the adapter. `toMovie(entity, labels)` turns a Wikidata film entity into a plain [schema.org Movie](https://schema.org/Movie) in JSON-LD. The mapping is one table (`MAP`: P57 → director, P161 → actor, P136 → genre, P577 → datePublished, P2047 → duration, P444 → review, …). People, places and genres keep their Wikidata URI as `@id`, so apps keyed by Wikidata ids can join on them.
+  - [`film.js`](film.js): `loadFilm(id)` fetches from Wikidata and returns `{ movie, entity }`; `renderFilm(movie)` draws a card from **any** schema.org Movie, from Wikidata or anywhere else (a Solid pod, another app).
 
   ```js
   import { loadFilm, renderFilm } from 'https://wiki-films.github.io/film.js'
-  document.body.append(renderFilm(await loadFilm('Q104123')))
+  const { movie } = await loadFilm('Q104123')
+  document.body.append(renderFilm(movie))
   ```
 
+- **See both forms on the page:** the schema.org JSON-LD (also embedded in the page for search engines) and Wikidata's original JSON, as it comes.
 - **Two requests per film:** the entity, then one batched call for the English labels of the people, genres and places it shows.
 - **Light and static:** one HTML file (styles inline), one script and two fonts on GitHub Pages. No CDN, no tracking.
 
