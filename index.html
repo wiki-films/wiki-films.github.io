@@ -79,10 +79,13 @@ h1, h2 { font-family: var(--display); font-weight: 600; letter-spacing: -0.015em
 /* ---------- picks: the 2026 top 10 ---------- */
 .wf-picks { background: var(--surface); border-bottom: 1px solid var(--line); }
 .wf-picks-inner { display: flex; align-items: center; gap: 10px; padding-top: 10px; padding-bottom: 10px; }
-.wf-picks-label { flex: none; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.wf-picks-label { flex: none; font-size: 14px; color: var(--ink); font-weight: 600; }
+.wf-picks-label small { display: block; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
 .wf-picks ol { list-style: none; margin: 0; padding: 2px; display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; position: relative; }
-.wf-pick { display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px 3px 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); color: var(--ink-2); font-size: 13.5px; font-weight: 500; line-height: 1.5; text-decoration: none; white-space: nowrap; }
-.wf-pick:hover { border-color: var(--line-strong); background: #fff; color: var(--ink); }
+.wf-pick { cursor: pointer; box-shadow: 0 1px 2px rgba(20,20,30,.08); transition: transform .12s, box-shadow .12s, border-color .12s; display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px 4px 4px; border: 1px solid var(--line-strong); border-radius: 999px; background: #fff; color: var(--ink-2); font-size: 13.5px; font-weight: 500; line-height: 1.5; text-decoration: none; white-space: nowrap; }
+.wf-pick:hover, .wf-pick:focus-visible { border-color: var(--ink); color: var(--ink); transform: translateY(-1px); box-shadow: 0 3px 8px rgba(20,20,30,.12); }
+.wf-pick:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .wf-pick { transition: none } .wf-pick:hover { transform: none } }
 .wf-pick-n { flex: none; width: 21px; height: 21px; border-radius: 50%; display: grid; place-items: center; color: #fff; font: 600 11.5px/1 var(--text); font-variant-numeric: tabular-nums; background: linear-gradient(165deg, var(--pa), var(--pb)); }
 .wf-pick[aria-current] { background: var(--ink); border-color: var(--ink); color: #fff; }
 .wf-pick[aria-current] .wf-pick-n { background: #fff; color: var(--ink); }
@@ -223,7 +226,7 @@ h1, h2 { font-family: var(--display); font-weight: 600; letter-spacing: -0.015em
 </header>
 <nav class="wf-picks" aria-label="Top 10 films of 2026">
   <div class="wf-wrap wf-picks-inner">
-    <span class="wf-picks-label">Top 10 of 2026</span>
+    <span class="wf-picks-label">Pick a film <span aria-hidden="true">→</span><small>Top 10 of 2026</small></span>
     <ol id="picks">
       <li><a class="wf-pick" href="?uri=Q131547207"><span class="wf-pick-n">1</span>The Odyssey</a></li>
       <li><a class="wf-pick" href="?uri=Q107105860"><span class="wf-pick-n">2</span>Project Hail Mary</a></li>
