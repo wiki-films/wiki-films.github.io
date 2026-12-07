@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wiki-films</title>
+<meta name="description" content="Any film from Wikidata, rendered simply from its own data. Independent; not affiliated with Wikimedia.">
+<style>
+  :root { --bg: #f7f6f3; --card: #fff; --ink: #1d1d1f; --muted: #6b6b70; --line: #e6e4df; --accent: #0b6e5f }
+  * { box-sizing: border-box }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 28px max(16px, env(safe-area-inset-left)) 40px }
+  main { max-width: 780px; margin: 0 auto }
+  header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 14px }
+  header b { font-size: 22px } header span { color: var(--muted) }
+  form { display: flex; gap: 8px; margin-bottom: 18px }
+  input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: var(--card) }
+  button { padding: 10px 16px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font: inherit; cursor: pointer }
+  .try { color: var(--muted); font-size: 14px; margin: -8px 0 18px } .try a { margin-right: 10px }
+  .wf-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; display: grid; grid-template-columns: 160px 1fr; gap: 22px }
+  .wf-pic { width: 160px; border-radius: 8px; object-fit: cover }
+  .wf-noimg { aspect-ratio: 2/3; background: linear-gradient(160deg, #0b6e5f, #1d1d1f); color: #fff; display: flex; align-items: flex-end; padding: 12px; font-weight: 700 }
+  .wf-body { min-width: 0 }
+  .wf-body h1 { margin: 0 0 2px; font-size: 28px; line-height: 1.15 }
+  .wf-sub { color: var(--muted); margin: 0 0 14px }
+  .wf-body dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0 }
+  .wf-body dt { color: var(--muted) } .wf-body dd { margin: 0; min-width: 0 }
+  a { color: var(--accent) }
+  .wf-links { margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 8px }
+  .wf-links a { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; text-decoration: none; font-size: 14px }
+  .wf-foot { color: var(--muted); font-size: 13px; margin: 14px 0 0 }
+  details { margin-top: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px }
+  summary { cursor: pointer; color: var(--muted) }
+  pre { overflow: auto; max-height: 60vh; font-size: 12px; line-height: 1.45; margin: 10px 0 0 }
+  footer { color: var(--muted); font-size: 13px; margin-top: 28px }
+  .err { color: #a3261b }
+  @media (max-width: 560px) { .wf-card { grid-template-columns: 1fr } .wf-pic { width: 120px } }
+</style>
+</head>
+<body>
+<main>
+  <header><b>wiki-films</b><span>any film from Wikidata, rendered from its own data</span></header>
+  <form id="f"><input id="q" list="top" placeholder="Pick a 2026 film, or paste any Wikidata URI or Q-id" aria-label="Film: pick one or paste a Wikidata URI or Q-id"><datalist id="top"><option value="Q131547207">The Odyssey</option><option value="Q107105860">Project Hail Mary</option><option value="Q113244935">Spider-Man: Brand New Day</option><option value="Q136163067">Obsession</option><option value="Q139665886">Voicemails for Isabelle</option><option value="Q113641997">Toy Story 5</option><option value="Q126405648">The Sheep Detectives</option><option value="Q116677364">Michael</option><option value="Q125447555">Avatar Aang: The Last Airbender</option><option value="Q128798957">Hoppers</option></datalist><button>Show</button></form>
+  <p class="try">Top 10 of 2026: <a href="?uri=Q131547207">The Odyssey</a><a href="?uri=Q107105860">Project Hail Mary</a><a href="?uri=Q113244935">Spider-Man: Brand New Day</a><a href="?uri=Q136163067">Obsession</a><a href="?uri=Q139665886">Voicemails for Isabelle</a><a href="?uri=Q113641997">Toy Story 5</a><a href="?uri=Q126405648">The Sheep Detectives</a><a href="?uri=Q116677364">Michael</a><a href="?uri=Q125447555">Avatar Aang: The Last Airbender</a><a href="?uri=Q128798957">Hoppers</a></p>
+  <div id="out"></div>
+  <details id="raw" hidden><summary>Original data (Wikidata JSON, as it comes)</summary><p><a id="rawlink" href="#">Open the source ↗</a></p><pre id="json"></pre></details>
+  <footer>An independent project, not affiliated with or endorsed by the Wikimedia Foundation. Data: <a href="https://www.wikidata.org/">Wikidata</a>, CC0. Code: MIT, <a href="film.js">film.js</a>.</footer>
+</main>
+<script type="module">
+import { loadFilm, renderFilm, qid } from './film.js'
+const out = document.getElementById('out'), raw = document.getElementById('raw')
+async function show (input) {
+  const id = qid(input)
+  if (!id) { out.replaceChildren(Object.assign(document.createElement('p'), { className: 'err', textContent: 'Give a Wikidata URI or Q-id.' })); return }
+  history.replaceState(null, '', '?uri=' + encodeURIComponent('http://www.wikidata.org/entity/' + id))
+  out.textContent = 'Loading ' + id + ' from Wikidata…'; raw.hidden = true
+  try {
+    const data = await loadFilm(id)
+    out.replaceChildren(renderFilm(data))
+    document.getElementById('json').textContent = JSON.stringify(data.entity, null, 2)
+    document.getElementById('rawlink').href = `https://www.wikidata.org/wiki/Special:EntityData/${id}.json`
+    raw.hidden = false
+    document.title = (data.entity.labels?.en?.value || id) + ' · wiki-films'
+  } catch (e) { out.replaceChildren(Object.assign(document.createElement('p'), { className: 'err', textContent: 'Could not load ' + id + ': ' + e.message })) }
+}
+document.getElementById('f').addEventListener('submit', e => { e.preventDefault(); show(document.getElementById('q').value) })
+const start = new URLSearchParams(location.search).get('uri') || 'Q131547207'
+document.getElementById('q').value = start; show(start)
+</script>
+</body>
+</html>
