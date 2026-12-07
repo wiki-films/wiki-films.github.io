@@ -32,7 +32,7 @@
     <a class="wf-nav" href="year.html"><span class="wf-nav-long">Films by year</span><span class="wf-nav-short">By year</span></a>
     <span class="wf-now" id="now"></span>
     <form class="wf-search" id="f" role="search">
-      <input id="q" list="top" autocomplete="off" spellcheck="false" placeholder="A 2026 film, or any Wikidata URI or Q-id" aria-label="Film: pick a 2026 film, or paste a Wikidata URI or Q-id">
+      <input id="q" list="top" autocomplete="off" spellcheck="false" placeholder="Search any film by title" aria-label="Film: search by title, pick a 2026 film, or paste a Wikidata URI or Q-id">
       <datalist id="top"></datalist>
       <button>Show</button>
     </form>
@@ -83,7 +83,28 @@ const out = $('out'), raw = $('raw'), input = $('q')
 const picks = [...document.querySelectorAll('#picks a')].map(a => ({ a, id: qid(a.getAttribute('href')), name: a.lastChild.textContent }))
 for (const p of picks) p.a.classList.add('tone-' + tone(p.id))
 $('top').append(...picks.map(p => Object.assign(document.createElement('option'), { value: p.name })))
-const byName = s => picks.find(p => p.name.toLowerCase() === String(s).trim().toLowerCase())?.id
+// title search: Wikidata's own search, films only (by their description), one request per pause in typing
+const found = new Map() // option text → Q-id
+const byName = s => picks.find(p => p.name.toLowerCase() === String(s).trim().toLowerCase())?.id || found.get(String(s).trim())
+async function search (text) {
+  const r = await fetch('https://www.wikidata.org/w/api.php?action=wbsearchentities&type=item&language=en&uselang=en&limit=12&format=json&origin=*&search=' + encodeURIComponent(text))
+  const j = await r.json()
+  return (j.search || []).filter(x => /\b(film|movie)\b/i.test(x.description || '') && !/\b(album|soundtrack|song|single|novel|book|video game|game|character|series)\b/i.test(x.description || '')).map(x => ({ id: x.id, text: x.label + ' · ' + x.description }))
+}
+let timer
+input.addEventListener('input', () => {
+  const v = input.value.trim()
+  if (byName(v)) { show(v); input.blur(); return } // a suggestion was picked
+  clearTimeout(timer)
+  if (v.length < 3 || qid(v)) return
+  timer = setTimeout(async () => {
+    try {
+      const hits = await search(v)
+      for (const h of hits) found.set(h.text, h.id)
+      $('top').replaceChildren(...hits.map(h => Object.assign(document.createElement('option'), { value: h.text })), ...picks.map(p => Object.assign(document.createElement('option'), { value: p.name })))
+    } catch {}
+  }, 350)
+})
 const message = (cls, text) => { const d = document.createElement('div'); d.className = cls; d.append(Object.assign(document.createElement('p'), { textContent: text })); return d }
 const mark = id => picks.forEach(p => {
   if (p.id !== id) return p.a.removeAttribute('aria-current')
@@ -93,8 +114,9 @@ const mark = id => picks.forEach(p => {
 })
 
 async function show (value) {
-  const id = qid(value) || byName(value)
-  if (!id) { out.replaceChildren(message('wf-err', 'Pick a 2026 film, or give a Wikidata URI or Q-id (like Q104123).')); return }
+  let id = qid(value) || byName(value)
+  if (!id && String(value).trim().length > 1) { try { id = (await search(String(value).trim()))[0]?.id } catch {} }
+  if (!id) { out.replaceChildren(message('wf-err', 'No film found by that name. Try another title, or a Wikidata URI or Q-id.')); return }
   history.replaceState(null, '', '?uri=http://www.wikidata.org/entity/' + id)
   mark(id)
   const known = picks.find(p => p.id === id)?.name
