@@ -33,10 +33,13 @@ export const MAP = {
   P856: { to: 'url', as: 'url' }, // official website
   P3383: { to: 'image', as: 'commons' }, // film poster on Commons (free files only; mostly older films)
   P444: { to: 'review', as: 'score' }, // review score, with the reviewer (P447) as a qualifier
-  P3984: { to: 'sameAs', as: 'subreddit' }
+  P3984: { to: 'sameAs', as: 'subreddit' },
+  P1651: { to: 'trailer', as: 'youtube' }, // YouTube video id; a trailer when its role qualifier (P3831) says so
+  P155: { to: 'wd:P155', as: 'Movie' }, // follows (the film before)
+  P156: { to: 'wd:P156', as: 'Movie' } // followed by (the film after)
 }
 const SKIP_REVIEWERS = new Set(['Q37312']) // reviewers this project leaves out
-const LINKED = ['Person', 'text', 'Country', 'CreativeWork', 'CreativeWorkSeries']
+const LINKED = ['Person', 'text', 'Country', 'CreativeWork', 'CreativeWorkSeries', 'Movie']
 
 export const qid = s => (String(s || '').match(/Q\d+/) || [])[0] || null
 export const label = e => e?.labels?.en?.value || e?.labels?.mul?.value
@@ -60,7 +63,7 @@ export function linkedIds (ent, limit = 50) {
 export function toMovie (ent, labels = {}) {
   const id = ent.id
   const name = label(ent) || claims(ent, 'P1476')[0]?.mainsnak.datavalue.value.text || id
-  const movie = { '@context': 'https://schema.org', '@type': 'Movie', '@id': WD + id, identifier: id, name }
+  const movie = { '@context': ['https://schema.org', { wd: 'http://www.wikidata.org/prop/direct/' }], '@type': 'Movie', '@id': WD + id, identifier: id, name }
   if (ent.descriptions?.en?.value) movie.description = ent.descriptions.en.value
   const sameAs = [WD + id]
   for (const [p, m] of Object.entries(MAP)) {
@@ -73,6 +76,11 @@ export function toMovie (ent, labels = {}) {
     else if (m.as === 'url') movie[m.to] = v(cs[0])
     else if (m.as === 'commons') movie[m.to] = `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(v(cs[0]))}`
     else if (m.as === 'subreddit') sameAs.push(`https://www.reddit.com/r/${v(cs[0])}/`)
+    else if (m.as === 'youtube') {
+      const t = cs.find(c => c.qualifiers?.P3831?.some(q => q.datavalue?.value?.id === 'Q622550')) // role: trailer
+      const c = t || cs[0]
+      movie[m.to] = { '@type': 'VideoObject', name: (t ? 'Trailer: ' : 'Video: ') + name, embedUrl: `https://www.youtube-nocookie.com/embed/${v(c)}`, url: `https://www.youtube.com/watch?v=${v(c)}` }
+    }
     else if (m.as === 'score') {
       const seen = new Set()
       const reviews = cs.filter(c => { const r = reviewerOf(c) || '?'; if (SKIP_REVIEWERS.has(r) || seen.has(r)) return false; seen.add(r); return true })
@@ -127,6 +135,7 @@ export const typeCover = (el, name, year, foot, genres = []) => [
   el('span', { class: 'wf-p-kicker' }, ['Film', year].filter(Boolean).join(' · ')),
   el('span', { class: 'wf-p-title', style: `--tl:${Math.max(6, ...name.split(/\s+/).map(w => w.length))}` }, name),
   el('span', { class: 'wf-p-foot' }, foot)]
+export const filmHref = uri => (SITE.origin === globalThis.location?.origin ? SITE.pathname : SITE.href) + 'index.html?uri=' + uri
 export const personHref = uri => (SITE.origin === globalThis.location?.origin ? SITE.pathname : SITE.href) + 'person.html?uri=' + uri
 const arr = v => v == null ? [] : Array.isArray(v) ? v : [v]
 const names = v => arr(v).map(x => typeof x === 'string' ? x : x?.name).filter(Boolean)
@@ -164,6 +173,14 @@ export function renderFilm (movie, doc = document) {
   const whos = list => list.flatMap((p, i) => i ? [', ', who(p)] : [who(p)])
   const person = (k, v) => v && v.length ? el('div', {}, el('dt', {}, k), el('dd', {}, whos(v))) : null
   const plain = v => people(v).map(p => ({ name: p.name }))
+  const film = (k, v) => v && v.length ? el('div', {}, el('dt', {}, k), el('dd', {}, arr(v).flatMap((f, i) => [i ? ', ' : null, el('a', { href: filmHref(f['@id']) }, f.name)]))) : null
+  const tr = movie.trailer
+  const trailerBox = tr ? el('div', { class: 'wf-trailer', hidden: '' }) : null
+  const play = tr ? el('button', { class: 'wf-pill wf-play', type: 'button' }, '▶ ' + (/^Trailer/.test(tr.name) ? 'Trailer' : 'Video')) : null
+  if (play) play.addEventListener('click', () => {
+    if (!trailerBox.firstChild) trailerBox.append(el('iframe', { src: tr.embedUrl + '?autoplay=1', title: tr.name, allow: 'autoplay; encrypted-media; picture-in-picture', allowfullscreen: '', loading: 'lazy' }))
+    trailerBox.hidden = false; trailerBox.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  })
 
   return el('article', { class: `wf-film tone-${tone(id)}`, 'data-wikidata': id || null },
     el('section', { class: 'wf-hero' }, el('div', { class: 'wf-wrap wf-hero-inner' }, cover,
@@ -180,17 +197,20 @@ export function renderFilm (movie, doc = document) {
             el('li', { class: 'wf-score' }, el('b', {}, s.value), el('span', {}, s.by)))) : null,
           genres.length ? el('ul', { class: 'wf-chips', 'aria-label': 'Genre' }, genres.map(g => el('li', { class: 'wf-chip' }, g))) : null) : null,
         el('p', { class: 'wf-links' },
+          play,
           wd ? link(wd.replace(WD, 'https://www.wikidata.org/wiki/'), 'Wikidata') : null,
           enwiki ? link(enwiki, 'Wikipedia') : null,
           movie.url ? link(movie.url, 'Official site') : null,
           reddit ? link(reddit, 'r/' + reddit.replace(/^.*\/r\/([^/]+).*$/, '$1'), 'Fan discussion: may contain spoilers') : null)))),
     el('div', { class: 'wf-wrap wf-body' },
+      trailerBox,
       el('dl', { class: 'wf-stats' },
         stat('Year', year), stat('Runtime', runtime), stat('Released', released, released ? 'first release' : ''),
         stat('Language', names(movie.inLanguage).join(', ')), stat('Country', countries[0], countries.length > 1 ? 'and ' + countries.slice(1).join(', ') : '')),
       el('dl', { class: 'wf-people' },
         person('Directed by', dirPeople), person('Written by', people(movie.author)), person('Music by', people(movie.musicBy)),
-        person('Based on', plain(movie.isBasedOn)), person('Series', plain(movie.isPartOf))),
+        person('Based on', plain(movie.isBasedOn)), person('Series', plain(movie.isPartOf)),
+        film('Follows', movie['wd:P155']), film('Followed by', movie['wd:P156'])),
       cast.length ? el('section', { class: 'wf-block' }, el('h2', {}, 'Cast'),
         el('ul', { class: 'wf-cast' }, people(movie.actor).map(c => el('li', {},
           el('span', { class: 'wf-ini', 'aria-hidden': 'true' }, c.name.split(/\s+/).map(w => w[0]).filter(Boolean).slice(0, 2).join('')), el('span', {}, who(c))))),
