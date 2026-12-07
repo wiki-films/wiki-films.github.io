@@ -275,8 +275,19 @@ export function renderFilm (movie, doc = document) {
           el('span', { class: 'wf-ini', 'aria-hidden': 'true' }, c.name.split(/\s+/).map(w => w[0]).filter(Boolean).slice(0, 2).join('')), el('span', {}, who(c))))),
         el('p', { class: 'wf-note' }, 'In Wikidata’s order, not billing order.'), el('p', { class: 'wf-note wf-credits', hidden: '' })) : null,
       el('p', { class: 'wf-foot' }, 'Data from Wikidata (CC0)', id ? [', item ', el('a', { href: 'https://www.wikidata.org/wiki/' + id }, id)] : null, '.')))
+  propLinks(article, el)
   addFaces(article, el)
   return article
+}
+
+// each fact names the Wikidata property it comes from: a hover title, and a link to the property page
+const PROPS = { 'Directed by': 'P57', 'Written by': 'P58', 'Music by': 'P86', 'Based on': 'P144', Series: 'P179', Follows: 'P155', 'Followed by': 'P156', Studio: 'P272', Distributor: 'P750', 'Filmed in': 'P915', Budget: 'P2130', 'Box office': 'P2142', Country: 'P495', Language: 'P364', Released: 'P577', Year: 'P577', Runtime: 'P2047', Cast: 'P161', Awards: 'P166' }
+function propLinks (article, el) {
+  for (const t of article.querySelectorAll('dt, .wf-block > h2')) {
+    const p = PROPS[t.textContent.trim()]; if (!p) continue
+    t.title = 'From Wikidata property ' + p
+    t.append(' ', el('a', { class: 'wf-prop', href: 'https://www.wikidata.org/wiki/Property:' + p }, p))
+  }
 }
 
 // free Commons portraits on the cast cards, credited; the initials stay when there is no free photo or a request fails

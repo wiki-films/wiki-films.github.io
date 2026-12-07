@@ -304,3 +304,8 @@ h1, h2 { font-family: var(--display); font-weight: 600; letter-spacing: -0.015em
 /* cast portraits (free Commons photos), same size as the initials they replace */
 .wf-face { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; flex: none; background: var(--line); }
 .wf-credits a { color: inherit; }
+
+/* the Wikidata property behind each fact: quiet until hovered */
+.wf-prop { font: 500 10.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0; text-transform: none; color: var(--muted); text-decoration: none; opacity: .45; vertical-align: middle; }
+dt:hover .wf-prop, h2:hover .wf-prop, .wf-prop:focus { opacity: 1; text-decoration: underline; }
+@media (hover: none) { .wf-prop { opacity: .7; } }
