@@ -30,3 +30,11 @@ wiki-films is an independent project. It is not affiliated with, endorsed by or 
 - Data: from Wikidata, [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
 - Code: [GNU AGPL-3.0-or-later](LICENSE), Copyright (c) 2026 Melvin Carvalho.
 - Fonts: [Fraunces](fonts/OFL-Fraunces.txt) and [Inter](fonts/OFL-Inter.txt), served from this repo, SIL Open Font License 1.1.
+
+## As a SolidOS pane
+
+[`film-pane.js`](film-pane.js) is the same card as a SolidOS / mashlib pane (`name`, `icon`, `label`, `render`), in one file with no imports. It opens on a Wikidata film (`http://www.wikidata.org/entity/Q…`) or on anything typed `schema:Movie` in the store.
+
+    https://mashlib.com/dynamic/?pane=https://wiki-films.github.io/film-pane.js&uri=http://www.wikidata.org/entity/Q131547207
+
+It is generated from `wikidata-schema.js`, `film.js` and the page's CSS by `node tools/build-pane.mjs`; edit those, then rebuild.
