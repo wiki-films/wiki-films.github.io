@@ -1,70 +1,304 @@
 <!doctype html>
+<!-- wiki-films. SPDX-License-Identifier: AGPL-3.0-or-later. Copyright (c) 2026 Melvin Carvalho -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>wiki-films</title>
-<meta name="description" content="Any film from Wikidata, rendered simply from its own data. Independent; not affiliated with Wikimedia.">
+<meta name="description" content="Any film from Wikidata, rendered from its own data. Independent; not affiliated with Wikimedia.">
+<meta name="color-scheme" content="light">
+<link rel="preload" href="fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  :root { --bg: #f7f6f3; --card: #fff; --ink: #1d1d1f; --muted: #6b6b70; --line: #e6e4df; --accent: #0b6e5f }
-  * { box-sizing: border-box }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 28px max(16px, env(safe-area-inset-left)) 40px }
-  main { max-width: 780px; margin: 0 auto }
-  header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 14px }
-  header b { font-size: 22px } header span { color: var(--muted) }
-  form { display: flex; gap: 8px; margin-bottom: 18px }
-  input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: var(--card) }
-  button { padding: 10px 16px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font: inherit; cursor: pointer }
-  .try { color: var(--muted); font-size: 14px; margin: -8px 0 18px } .try a { margin-right: 10px }
-  .wf-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; display: grid; grid-template-columns: 160px 1fr; gap: 22px }
-  .wf-pic { width: 160px; border-radius: 8px; object-fit: cover }
-  .wf-noimg { aspect-ratio: 2/3; background: linear-gradient(160deg, #0b6e5f, #1d1d1f); color: #fff; display: flex; align-items: flex-end; padding: 12px; font-weight: 700 }
-  .wf-body { min-width: 0 }
-  .wf-body h1 { margin: 0 0 2px; font-size: 28px; line-height: 1.15 }
-  .wf-sub { color: var(--muted); margin: 0 0 14px }
-  .wf-body dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0 }
-  .wf-body dt { color: var(--muted) } .wf-body dd { margin: 0; min-width: 0 }
-  a { color: var(--accent) }
-  .wf-links { margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 8px }
-  .wf-links a { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; text-decoration: none; font-size: 14px }
-  .wf-foot { color: var(--muted); font-size: 13px; margin: 14px 0 0 }
-  details { margin-top: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px }
-  summary { cursor: pointer; color: var(--muted) }
-  pre { overflow: auto; max-height: 60vh; font-size: 12px; line-height: 1.45; margin: 10px 0 0 }
-  footer { color: var(--muted); font-size: 13px; margin-top: 28px }
-  .err { color: #a3261b }
-  @media (max-width: 560px) { .wf-card { grid-template-columns: 1fr } .wf-pic { width: 120px } }
+/* Fonts served from fonts/ (SIL OFL 1.1, licence files alongside): variable Fraunces and Inter, latin + latin-ext. */
+@font-face { font-family: "Fraunces"; font-style: normal; font-weight: 500 600; font-display: swap; src: url(fonts/fraunces-latin.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Fraunces"; font-style: normal; font-weight: 500 600; font-display: swap; src: url(fonts/fraunces-latin-ext.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400 600; font-display: swap; src: url(fonts/inter-latin.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400 600; font-display: swap; src: url(fonts/inter-latin-ext.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+:root {
+  color-scheme: light;
+  --hue: 200;
+  --bg: #f6f5f1; --surface: #fff; --surface-2: #faf9f6;
+  --ink: #14171c; --ink-2: #3a3f48; --muted: #5d6470;
+  --line: #e2dfd7; --line-2: #eeebe4; --line-strong: #c9c5ba;
+  --accent: #0d6b61; --accent-ink: #0a5a52; --accent-soft: #e3f1ee; --accent-line: #b7d9d1;
+  --star: #b46a00; --focus: #1c5fd4;
+  --radius: 12px; --radius-sm: 8px;
+  --shadow-1: 0 1px 2px rgba(20,20,30,.06);
+  --shadow-poster: 0 1px 2px rgba(20,20,30,.10), 0 14px 30px -14px rgba(20,20,40,.45);
+  --display: "Fraunces", Georgia, "Times New Roman", serif;
+  --text: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+  --pa: #2c3e5c; --pb: #121b2c;
+}
+/* ten cover tones; --hue tints the hero to match */
+.tone-0 { --pa: #284273; --pb: #0e1a36; --hue: 220; }
+.tone-1 { --pa: #8a2a36; --pb: #3a0d16; --hue: 352; }
+.tone-2 { --pa: #136466; --pb: #05282c; --hue: 183; }
+.tone-3 { --pa: #643070; --pb: #250f2b; --hue: 290; }
+.tone-4 { --pa: #2e5e3c; --pb: #0c2616; --hue: 140; }
+.tone-5 { --pa: #a0501f; --pb: #45190a; --hue: 22; }
+.tone-6 { --pa: #3d4756; --pb: #141920; --hue: 215; }
+.tone-7 { --pa: #403f99; --pb: #17164a; --hue: 245; }
+.tone-8 { --pa: #8c6b14; --pb: #3a2904; --hue: 42; }
+.tone-9 { --pa: #933359; --pb: #3a0c22; --hue: 330; }
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.55 var(--text); font-feature-settings: "cv11", "ss01"; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased; }
+a { color: var(--accent-ink); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { color: var(--ink); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+h1, h2 { font-family: var(--display); font-weight: 600; letter-spacing: -0.015em; font-optical-sizing: auto; }
+.wf-wrap { max-width: 1140px; margin: 0 auto; padding: 0 16px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- top bar: name, current film, search ---------- */
+.wf-top { position: sticky; top: 0; z-index: 5; background: rgba(255,255,255,.92); backdrop-filter: saturate(1.4) blur(8px); border-bottom: 1px solid var(--line); }
+.wf-top-inner { display: flex; align-items: center; gap: 12px; height: 56px; }
+.wf-brand { flex: none; display: inline-flex; align-items: center; gap: 9px; font: 600 21px/1 var(--display); letter-spacing: -0.01em; color: var(--ink); text-decoration: none; }
+.wf-brand:hover { color: var(--accent-ink); }
+.wf-mark { flex: none; width: 22px; height: 17px; border-radius: 4px; border: 2.5px solid var(--accent); position: relative; }
+.wf-mark::before, .wf-mark::after { content: ""; position: absolute; top: 2px; bottom: 2px; width: 2.5px; background: repeating-linear-gradient(to bottom, var(--accent) 0 2.5px, transparent 2.5px 4.5px); }
+.wf-mark::before { left: 1.5px; } .wf-mark::after { right: 1.5px; }
+.wf-now { font-family: var(--display); font-weight: 600; color: var(--ink-2); padding-left: 12px; border-left: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+.wf-search { margin-left: auto; flex: 0 1 340px; min-width: 0; display: flex; align-items: center; position: relative; }
+.wf-search input { width: 100%; min-width: 0; font: inherit; font-size: 15px; padding: 7px 64px 7px 34px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink);
+  background: var(--surface-2) no-repeat 12px 50% / 15px 15px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235d6470' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E"); }
+.wf-search input:hover { border-color: var(--line-strong); }
+.wf-search input::placeholder { color: var(--muted); }
+.wf-search input:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; border-radius: 999px; border-color: transparent; background-color: #fff; }
+.wf-search button { position: absolute; right: 4px; top: 4px; bottom: 4px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--ink); color: #fff; font: 600 13px/1 var(--text); cursor: pointer; }
+.wf-search button:hover { background: var(--accent-ink); }
+
+/* ---------- picks: the 2026 top 10 ---------- */
+.wf-picks { background: var(--surface); border-bottom: 1px solid var(--line); }
+.wf-picks-inner { display: flex; align-items: center; gap: 10px; padding-top: 10px; padding-bottom: 10px; }
+.wf-picks-label { flex: none; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.wf-picks ol { list-style: none; margin: 0; padding: 2px; display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; position: relative; }
+.wf-pick { display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px 3px 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); color: var(--ink-2); font-size: 13.5px; font-weight: 500; line-height: 1.5; text-decoration: none; white-space: nowrap; }
+.wf-pick:hover { border-color: var(--line-strong); background: #fff; color: var(--ink); }
+.wf-pick-n { flex: none; width: 21px; height: 21px; border-radius: 50%; display: grid; place-items: center; color: #fff; font: 600 11.5px/1 var(--text); font-variant-numeric: tabular-nums; background: linear-gradient(165deg, var(--pa), var(--pb)); }
+.wf-pick[aria-current] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.wf-pick[aria-current] .wf-pick-n { background: #fff; color: var(--ink); }
+
+/* ---------- hero ---------- */
+.wf-hero { background:
+  radial-gradient(90% 120% at 0% 0%, hsl(var(--hue) 50% 90% / .9) 0%, transparent 62%),
+  radial-gradient(50% 80% at 85% 10%, hsl(calc(var(--hue) + 40) 60% 92% / .7) 0%, transparent 70%),
+  linear-gradient(180deg, hsl(var(--hue) 28% 95%) 0%, var(--bg) 100%);
+  border-bottom: 1px solid var(--line); }
+.wf-hero-inner { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; padding-top: 40px; padding-bottom: 40px; align-items: center; }
+.wf-eyebrow { margin: 0 0 8px; font-size: 12px; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-2); font-weight: 600; }
+.wf-hero h1 { font-size: clamp(36px, 5vw, 60px); line-height: 1.02; margin: 0; letter-spacing: -0.025em; color: var(--ink); text-wrap: balance; }
+.wf-by { margin: 12px 0 0; font-size: 18px; color: var(--ink); }
+.wf-by b { font-weight: 600; }
+.wf-k { color: var(--muted); }
+.wf-line { margin: 6px 0 0; max-width: 58ch; font-size: 16px; line-height: 1.5; color: var(--ink-2); }
+.wf-starring { margin: 6px 0 0; max-width: 62ch; font-size: 16px; line-height: 1.5; color: var(--ink); font-weight: 500; }
+.wf-starring .wf-k { font-weight: 400; }
+.wf-hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 20px; }
+.wf-scores, .wf-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.wf-score { display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 11px; border-radius: 999px; background: #fff; border: 1px solid #ecd9b8; font-size: 13px; color: var(--muted); line-height: 1.4; }
+.wf-score b { font: 600 15px/1.2 var(--display); color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+.wf-score b::before { content: "★"; color: var(--star); font: 12px/1 var(--text); margin-right: 5px; }
+.wf-chip { padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.7); border: 1px solid var(--line); color: var(--ink-2); font-size: 13px; font-weight: 500; line-height: 1.5; }
+.wf-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 0; }
+.wf-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: rgba(255,255,255,.75); color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none; line-height: 1.3; }
+.wf-pill:first-child { background: var(--ink); border-color: var(--ink); color: #fff; }
+.wf-pill:hover { background: #fff; border-color: var(--ink-2); color: var(--ink); }
+.wf-pill:first-child:hover { background: var(--accent-ink); border-color: var(--accent-ink); color: #fff; }
+.wf-ext { font-weight: 400; opacity: .7; font-size: 12px; }
+
+/* ---------- cover: real poster, or a typographic one-sheet ---------- */
+.wf-poster { position: relative; margin: 0; aspect-ratio: 2 / 3; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-poster); isolation: isolate; }
+.wf-poster-photo { background: var(--line-2); }
+.wf-poster-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wf-poster-type { display: flex; flex-direction: column; justify-content: space-between; padding: 20px 18px 18px; color: #fff; container-type: inline-size;
+  background:
+    radial-gradient(120% 70% at 100% 0%, rgba(255,255,255,.18), transparent 60%),
+    radial-gradient(90% 50% at 0% 100%, rgba(0,0,0,.35), transparent 70%),
+    linear-gradient(165deg, var(--pa) 0%, var(--pb) 100%); }
+/* hairline inner frame, like a printed one-sheet, and a faint horizon of light behind the title */
+.wf-poster-type::after { content: ""; position: absolute; inset: 7px; border: 1px solid rgba(255,255,255,.18); border-radius: calc(var(--radius) - 5px); pointer-events: none; z-index: -1; }
+.wf-poster-type::before { content: ""; position: absolute; left: -20%; right: -20%; top: 54%; height: 60%; z-index: -1; border-radius: 50% 50% 0 0 / 30% 30% 0 0; border-top: 1px solid rgba(255,255,255,.22);
+  background: radial-gradient(60% 40% at 50% 0%, rgba(255,255,255,.14), transparent 70%); }
+.wf-p-kicker, .wf-p-foot { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.8); font-weight: 600; font-variant-numeric: lining-nums; }
+.wf-p-foot { display: flex; align-items: center; gap: 8px; line-height: 1.35; }
+.wf-p-foot::before { content: ""; flex: none; width: 14px; height: 1px; background: rgba(255,255,255,.55); }
+.wf-p-title { font-family: var(--display); font-size: clamp(13px, calc(84cqw / (var(--tl, 8) * .62)), 36px); line-height: 1.02; font-weight: 600; letter-spacing: -0.02em; overflow-wrap: normal; word-break: normal; hyphens: auto; text-wrap: balance; text-shadow: 0 1px 12px rgba(0,0,0,.25); margin-top: -12%; }
+
+/* ---------- facts ---------- */
+.wf-body { padding-bottom: 16px; }
+.wf-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 24px 0 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-1); }
+.wf-stats > div { padding: 14px 18px; border-left: 1px solid var(--line-2); }
+.wf-stats > div:first-child { border-left: 0; }
+.wf-stats dt, .wf-people dt { font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.wf-stats dd { margin: 4px 0 0; font-family: var(--display); font-size: 26px; line-height: 1.1; font-weight: 600; font-variant-numeric: tabular-nums lining-nums; letter-spacing: -0.01em; }
+.wf-stats dd small { display: block; font-family: var(--text); font-size: 12.5px; font-weight: 400; color: var(--muted); margin-top: 3px; letter-spacing: 0; }
+.wf-people { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: 18px 2px 0; }
+.wf-people dd { margin: 2px 0 0; font-weight: 500; }
+.wf-block { margin-top: 36px; }
+.wf-block > h2 { font-size: 26px; line-height: 1.15; margin: 0 0 16px; }
+.wf-cast { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.wf-cast li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); font-weight: 500; box-shadow: var(--shadow-1); min-width: 0; }
+.wf-ini { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font: 600 14px/1 var(--display); color: hsl(var(--hue) 35% 30%); background: hsl(var(--hue) 45% 92%); border: 1px solid hsl(var(--hue) 30% 85%); }
+.wf-note { margin: 10px 2px 0; font-size: 13.5px; color: var(--muted); }
+.wf-foot { margin: 28px 2px 0; font-size: 13.5px; color: var(--muted); }
+.wf-foot a { color: var(--muted); }
+
+/* ---------- loading and errors ---------- */
+.wf-wait { min-height: 340px; display: grid; place-items: center; color: var(--muted); background: linear-gradient(180deg, hsl(200 28% 95%), var(--bg)); border-bottom: 1px solid var(--line); }
+.wf-wait p { margin: 0; display: flex; align-items: center; gap: 10px; }
+.wf-wait p::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line-strong); border-top-color: var(--accent); animation: wf-spin 0.9s linear infinite; }
+@keyframes wf-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .wf-wait p::before { animation: none; } }
+.wf-err { margin: 40px auto; max-width: 1140px; padding: 0 16px; color: #a3261b; }
+
+/* ---------- original data: a calm code block ---------- */
+.wf-raw { margin-top: 32px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-1); overflow: hidden; }
+.wf-raw > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; padding: 14px 18px; font-weight: 600; font-size: 15px; color: var(--ink); }
+.wf-raw > summary::-webkit-details-marker { display: none; }
+.wf-raw > summary::before { content: ""; flex: none; width: 7px; height: 7px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); transition: transform .15s; margin-right: 2px; }
+.wf-raw[open] > summary::before { transform: rotate(45deg); }
+.wf-raw > summary small { font-weight: 400; color: var(--muted); font-size: 13.5px; }
+.wf-raw > summary:hover { background: var(--surface-2); }
+.wf-raw-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; padding: 8px 18px; border-top: 1px solid var(--line); background: var(--surface-2); font-size: 13px; color: var(--muted); }
+.wf-raw pre { margin: 0; padding: 16px 18px; max-height: 60vh; overflow: auto; background: #fbfaf7; border-top: 1px solid var(--line-2); font: 12.5px/1.6 var(--mono); color: #2f3640; tab-size: 2; white-space: pre; overflow-wrap: normal; }
+
+/* ---------- footer ---------- */
+.wf-footer { margin-top: 40px; padding: 22px 0 48px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); }
+.wf-footer p { margin: 0 0 6px; max-width: 80ch; }
+.wf-footer a { color: var(--ink-2); }
+
+/* ---------- phones ---------- */
+@media (max-width: 700px) {
+  .wf-now { display: none; }
+  .wf-search { flex: 1 1 auto; }
+  .wf-picks-inner { flex-direction: column; align-items: stretch; gap: 8px; padding-right: 0; }
+  .wf-picks ol { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-right: 16px; }
+  .wf-picks ol::-webkit-scrollbar { display: none; }
+  .wf-hero-inner { grid-template-columns: 132px minmax(0, 1fr); gap: 10px 18px; padding-top: 24px; padding-bottom: 28px; align-items: end; }
+  .wf-hero-text { display: contents; }
+  .wf-poster { grid-row: 1 / span 2; align-self: start; }
+  .wf-poster-type { padding: 14px 12px 12px; }
+  .wf-p-kicker, .wf-p-foot { font-size: 9px; }
+  .wf-eyebrow { grid-column: 2; align-self: end; margin: 0; font-size: 11px; }
+  .wf-hero h1 { grid-column: 2; align-self: start; font-size: clamp(28px, 8vw, 36px); }
+  .wf-hero h1.is-long { font-size: clamp(22px, 6.4vw, 28px); line-height: 1.08; }
+  .wf-by, .wf-line, .wf-starring, .wf-hero-meta, .wf-links { grid-column: 1 / -1; margin-top: 0; }
+  .wf-by { font-size: 16px; margin-top: 8px; }
+  .wf-line, .wf-starring { font-size: 15px; }
+  .wf-hero-meta, .wf-links { margin-top: 8px; }
+  .wf-hero-meta { gap: 10px; }
+  .wf-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wf-stats > div { border-left: 0; border-top: 1px solid var(--line-2); }
+  .wf-stats > div:nth-child(even) { border-left: 1px solid var(--line-2); }
+  .wf-stats > div:nth-child(-n+2) { border-top: 0; }
+  .wf-stats > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .wf-stats dd { font-size: 22px; }
+  .wf-people { gap: 12px 28px; }
+  .wf-cast { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .wf-cast li { padding: 8px 10px; gap: 9px; font-size: 14.5px; line-height: 1.3; }
+  .wf-ini { width: 30px; height: 30px; font-size: 12.5px; }
+}
 </style>
 </head>
 <body>
+<header class="wf-top">
+  <div class="wf-wrap wf-top-inner">
+    <a class="wf-brand" href="./"><span class="wf-mark" aria-hidden="true"></span>wiki-films</a>
+    <span class="wf-now" id="now"></span>
+    <form class="wf-search" id="f" role="search">
+      <input id="q" list="top" autocomplete="off" spellcheck="false" placeholder="A 2026 film, or any Wikidata URI or Q-id" aria-label="Film: pick a 2026 film, or paste a Wikidata URI or Q-id">
+      <datalist id="top"></datalist>
+      <button>Show</button>
+    </form>
+  </div>
+</header>
+<nav class="wf-picks" aria-label="Top 10 films of 2026">
+  <div class="wf-wrap wf-picks-inner">
+    <span class="wf-picks-label">Top 10 of 2026</span>
+    <ol id="picks">
+      <li><a class="wf-pick" href="?uri=Q131547207"><span class="wf-pick-n">1</span>The Odyssey</a></li>
+      <li><a class="wf-pick" href="?uri=Q107105860"><span class="wf-pick-n">2</span>Project Hail Mary</a></li>
+      <li><a class="wf-pick" href="?uri=Q113244935"><span class="wf-pick-n">3</span>Spider-Man: Brand New Day</a></li>
+      <li><a class="wf-pick" href="?uri=Q136163067"><span class="wf-pick-n">4</span>Obsession</a></li>
+      <li><a class="wf-pick" href="?uri=Q139665886"><span class="wf-pick-n">5</span>Voicemails for Isabelle</a></li>
+      <li><a class="wf-pick" href="?uri=Q113641997"><span class="wf-pick-n">6</span>Toy Story 5</a></li>
+      <li><a class="wf-pick" href="?uri=Q126405648"><span class="wf-pick-n">7</span>The Sheep Detectives</a></li>
+      <li><a class="wf-pick" href="?uri=Q116677364"><span class="wf-pick-n">8</span>Michael</a></li>
+      <li><a class="wf-pick" href="?uri=Q125447555"><span class="wf-pick-n">9</span>Avatar Aang: The Last Airbender</a></li>
+      <li><a class="wf-pick" href="?uri=Q128798957"><span class="wf-pick-n">10</span>Hoppers</a></li>
+    </ol>
+  </div>
+</nav>
 <main>
-  <header><b>wiki-films</b><span>any film from Wikidata, rendered from its own data</span></header>
-  <form id="f"><input id="q" list="top" placeholder="Pick a 2026 film, or paste any Wikidata URI or Q-id" aria-label="Film: pick one or paste a Wikidata URI or Q-id"><datalist id="top"><option value="Q131547207">The Odyssey</option><option value="Q107105860">Project Hail Mary</option><option value="Q113244935">Spider-Man: Brand New Day</option><option value="Q136163067">Obsession</option><option value="Q139665886">Voicemails for Isabelle</option><option value="Q113641997">Toy Story 5</option><option value="Q126405648">The Sheep Detectives</option><option value="Q116677364">Michael</option><option value="Q125447555">Avatar Aang: The Last Airbender</option><option value="Q128798957">Hoppers</option></datalist><button>Show</button></form>
-  <p class="try">Top 10 of 2026: <a href="?uri=Q131547207">The Odyssey</a><a href="?uri=Q107105860">Project Hail Mary</a><a href="?uri=Q113244935">Spider-Man: Brand New Day</a><a href="?uri=Q136163067">Obsession</a><a href="?uri=Q139665886">Voicemails for Isabelle</a><a href="?uri=Q113641997">Toy Story 5</a><a href="?uri=Q126405648">The Sheep Detectives</a><a href="?uri=Q116677364">Michael</a><a href="?uri=Q125447555">Avatar Aang: The Last Airbender</a><a href="?uri=Q128798957">Hoppers</a></p>
   <div id="out"></div>
-  <details id="raw" hidden><summary>Original data (Wikidata JSON, as it comes)</summary><p><a id="rawlink" href="#">Open the source ↗</a></p><pre id="json"></pre></details>
-  <footer>An independent project, not affiliated with or endorsed by the Wikimedia Foundation. Data: <a href="https://www.wikidata.org/">Wikidata</a>, CC0. Code: MIT, <a href="film.js">film.js</a>.</footer>
+  <div class="wf-wrap">
+    <details class="wf-raw" id="raw" hidden>
+      <summary>Original data <small>Wikidata JSON, as it comes</small></summary>
+      <div class="wf-raw-bar"><span id="rawsize"></span><a id="rawlink" href="#">Open the source ↗</a></div>
+      <pre id="json"></pre>
+    </details>
+  </div>
 </main>
+<footer class="wf-wrap">
+  <div class="wf-footer">
+    <p>An independent project, not affiliated with or endorsed by the Wikimedia Foundation. Each film is read live from <a href="https://www.wikidata.org/">Wikidata</a> (CC0) in two requests.</p>
+    <p>Code: <a href="LICENSE">AGPL-3.0-or-later</a>, one module, <a href="film.js">film.js</a>. Fonts: Fraunces and Inter, <a href="fonts/OFL-Inter.txt">SIL OFL 1.1</a>.</p>
+  </div>
+</footer>
 <script type="module">
-import { loadFilm, renderFilm, qid } from './film.js'
-const out = document.getElementById('out'), raw = document.getElementById('raw')
-async function show (input) {
-  const id = qid(input)
-  if (!id) { out.replaceChildren(Object.assign(document.createElement('p'), { className: 'err', textContent: 'Give a Wikidata URI or Q-id.' })); return }
+// SPDX-License-Identifier: AGPL-3.0-or-later. Copyright (c) 2026 Melvin Carvalho
+import { loadFilm, renderFilm, qid, tone, filmName } from './film.js'
+const $ = id => document.getElementById(id)
+const out = $('out'), raw = $('raw'), input = $('q')
+const picks = [...document.querySelectorAll('#picks a')].map(a => ({ a, id: qid(a.getAttribute('href')), name: a.lastChild.textContent }))
+for (const p of picks) p.a.classList.add('tone-' + tone(p.id))
+$('top').append(...picks.map(p => Object.assign(document.createElement('option'), { value: p.name })))
+const byName = s => picks.find(p => p.name.toLowerCase() === String(s).trim().toLowerCase())?.id
+const message = (cls, text) => { const d = document.createElement('div'); d.className = cls; d.append(Object.assign(document.createElement('p'), { textContent: text })); return d }
+const mark = id => picks.forEach(p => {
+  if (p.id !== id) return p.a.removeAttribute('aria-current')
+  p.a.setAttribute('aria-current', 'page')
+  const ol = $('picks'), li = p.a.parentNode // on phones the row scrolls: bring the selected pick into view
+  if (li.offsetLeft < ol.scrollLeft || li.offsetLeft + li.offsetWidth > ol.scrollLeft + ol.clientWidth) ol.scrollTo({ left: li.offsetLeft - 16 })
+})
+
+async function show (value) {
+  const id = qid(value) || byName(value)
+  if (!id) { out.replaceChildren(message('wf-err', 'Pick a 2026 film, or give a Wikidata URI or Q-id (like Q104123).')); return }
   history.replaceState(null, '', '?uri=' + encodeURIComponent('http://www.wikidata.org/entity/' + id))
-  out.textContent = 'Loading ' + id + ' from Wikidata…'; raw.hidden = true
+  mark(id)
+  const known = picks.find(p => p.id === id)?.name
+  input.value = known || id
+  out.replaceChildren(message('wf-wait', 'Loading ' + (known || id) + ' from Wikidata…')); raw.hidden = true
   try {
     const data = await loadFilm(id)
+    const name = filmName(data.entity, id)
     out.replaceChildren(renderFilm(data))
-    document.getElementById('json').textContent = JSON.stringify(data.entity, null, 2)
-    document.getElementById('rawlink').href = `https://www.wikidata.org/wiki/Special:EntityData/${id}.json`
+    const json = JSON.stringify(data.entity, null, 2)
+    $('json').textContent = json
+    $('rawsize').textContent = `${id} · ${Math.round(json.length / 1024)} KB · ${Object.keys(data.entity.claims || {}).length} properties`
+    $('rawlink').href = `https://www.wikidata.org/wiki/Special:EntityData/${id}.json`
     raw.hidden = false
-    document.title = (data.entity.labels?.en?.value || id) + ' · wiki-films'
-  } catch (e) { out.replaceChildren(Object.assign(document.createElement('p'), { className: 'err', textContent: 'Could not load ' + id + ': ' + e.message })) }
+    input.value = name; $('now').textContent = name
+    document.title = name + ' · wiki-films'
+  } catch (e) { out.replaceChildren(message('wf-err', 'Could not load ' + id + ': ' + e.message)) }
 }
-document.getElementById('f').addEventListener('submit', e => { e.preventDefault(); show(document.getElementById('q').value) })
-const start = new URLSearchParams(location.search).get('uri') || 'Q131547207'
-document.getElementById('q').value = start; show(start)
+$('f').addEventListener('submit', e => { e.preventDefault(); show(input.value); input.blur() })
+input.addEventListener('focus', () => input.select())
+for (const p of picks) p.a.addEventListener('click', e => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return
+  e.preventDefault(); show(p.id); scrollTo({ top: 0 })
+})
+show(new URLSearchParams(location.search).get('uri') || picks[0].id)
 </script>
 </body>
 </html>
