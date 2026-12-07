@@ -293,3 +293,10 @@ h1, h2 { font-family: var(--display); font-weight: 600; letter-spacing: -0.015em
 .wf-play { cursor: pointer; font: inherit; background: var(--accent-ink, #0b6e5f); color: #fff; border-color: transparent; }
 .wf-trailer { margin: 0 0 28px; aspect-ratio: 16 / 9; max-width: 100%; border-radius: 14px; overflow: hidden; background: #000; }
 .wf-trailer iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+/* awards: wins in gold, nominations plain */
+.wf-awards { list-style: none; margin: 6px 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.wf-awards li { padding: 4px 11px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-size: 14px; }
+.wf-awards li small { color: var(--muted); }
+.wf-awards.is-won li { border-color: #e6c46a; background: #fff8e6; }
+.wf-awards.is-won li::before { content: "★ "; color: #b88a00; }

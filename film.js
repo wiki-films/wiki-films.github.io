@@ -36,10 +36,12 @@ export const MAP = {
   P3984: { to: 'sameAs', as: 'subreddit' },
   P1651: { to: 'trailer', as: 'youtube' }, // YouTube video id; a trailer when its role qualifier (P3831) says so
   P155: { to: 'wd:P155', as: 'Movie' }, // follows (the film before)
-  P156: { to: 'wd:P156', as: 'Movie' } // followed by (the film after)
+  P156: { to: 'wd:P156', as: 'Movie' }, // followed by (the film after)
+  P166: { to: 'award', as: 'Award', max: 8 }, // award received, with the year (P585) when given
+  P1411: { to: 'wd:P1411', as: 'Award', max: 8 } // nominated for
 }
 const SKIP_REVIEWERS = new Set(['Q37312']) // reviewers this project leaves out
-const LINKED = ['Person', 'text', 'Country', 'CreativeWork', 'CreativeWorkSeries', 'Movie']
+const LINKED = ['Person', 'text', 'Country', 'CreativeWork', 'CreativeWorkSeries', 'Movie', 'Award']
 
 export const qid = s => (String(s || '').match(/Q\d+/) || [])[0] || null
 export const label = e => e?.labels?.en?.value || e?.labels?.mul?.value
@@ -70,7 +72,8 @@ export function toMovie (ent, labels = {}) {
     const cs = claims(ent, p).slice(0, m.max)
     if (!cs.length) continue
     const v = c => c.mainsnak.datavalue.value
-    if (LINKED.includes(m.as)) movie[m.to] = cs.map(c => m.as === 'text' ? labels[v(c).id] || v(c).id : { '@type': m.as, '@id': WD + v(c).id, name: labels[v(c).id] || v(c).id })
+    if (m.as === 'Award') movie[m.to] = cs.map(c => ({ '@id': WD + v(c).id, name: labels[v(c).id] || v(c).id, year: (c.qualifiers?.P585?.[0]?.datavalue?.value?.time || '').slice(1, 5) }))
+    else if (LINKED.includes(m.as)) movie[m.to] = cs.map(c => m.as === 'text' ? labels[v(c).id] || v(c).id : { '@type': m.as, '@id': WD + v(c).id, name: labels[v(c).id] || v(c).id })
     else if (m.as === 'date') movie[m.to] = cs.map(v).sort((a, b) => a.time < b.time ? -1 : 1).map(isoDate)[0]
     else if (m.as === 'minutes') { const n = Math.round(+v(cs[0]).amount); if (n) movie[m.to] = `PT${n}M` }
     else if (m.as === 'url') movie[m.to] = v(cs[0])
@@ -140,6 +143,17 @@ export const personHref = uri => (SITE.origin === globalThis.location?.origin ? 
 const arr = v => v == null ? [] : Array.isArray(v) ? v : [v]
 const names = v => arr(v).map(x => typeof x === 'string' ? x : x?.name).filter(Boolean)
 const people = v => arr(v).map(x => typeof x === 'string' ? { name: x } : x).filter(p => p?.name)
+
+// wins and nominations, each with its year when Wikidata gives one
+function awardsBlock (el, movie) {
+  const wins = arr(movie.award), noms = arr(movie['wd:P1411']).filter(n => !wins.some(w => w['@id'] === n['@id']))
+  if (!wins.length && !noms.length) return null
+  const item = a => el('li', {}, a.name, a.year ? el('small', {}, ' ' + a.year) : null)
+  return el('section', { class: 'wf-block' }, el('h2', {}, 'Awards'),
+    wins.length ? [el('p', { class: 'wf-k' }, 'Won'), el('ul', { class: 'wf-awards is-won' }, wins.map(item))] : null,
+    noms.length ? [el('p', { class: 'wf-k' }, 'Nominated'), el('ul', { class: 'wf-awards' }, noms.map(item))] : null,
+    el('p', { class: 'wf-note' }, 'From Wikidata; up to eight of each.'))
+}
 
 export function renderFilm (movie, doc = document) {
   const el = maker(doc)
@@ -211,6 +225,7 @@ export function renderFilm (movie, doc = document) {
         person('Directed by', dirPeople), person('Written by', people(movie.author)), person('Music by', people(movie.musicBy)),
         person('Based on', plain(movie.isBasedOn)), person('Series', plain(movie.isPartOf)),
         film('Follows', movie['wd:P155']), film('Followed by', movie['wd:P156'])),
+      awardsBlock(el, movie),
       cast.length ? el('section', { class: 'wf-block' }, el('h2', {}, 'Cast'),
         el('ul', { class: 'wf-cast' }, people(movie.actor).map(c => el('li', {},
           el('span', { class: 'wf-ini', 'aria-hidden': 'true' }, c.name.split(/\s+/).map(w => w[0]).filter(Boolean).slice(0, 2).join('')), el('span', {}, who(c))))),
