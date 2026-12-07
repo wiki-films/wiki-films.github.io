@@ -33,8 +33,8 @@ wiki-films is an independent project. It is not affiliated with, endorsed by or 
 
 ## As a SolidOS pane
 
-[`film-pane.js`](film-pane.js) is the same card as a SolidOS / mashlib pane (`name`, `icon`, `label`, `render`), in one file with no imports. It opens on a Wikidata film (`http://www.wikidata.org/entity/Q…`) or on anything typed `schema:Movie` in the store.
+[`film-pane.js`](film-pane.js) is the same card as a SolidOS pane (`name`, `icon`, `label`, `render`), in one file with no imports. It opens on a Wikidata film's data file (`https://www.wikidata.org/wiki/Special:EntityData/Q….ttl`, the form SolidOS can load; the entity URI itself redirects, which browsers refuse) or on anything typed `schema:Movie` in the store.
 
-    https://mashlib.com/dynamic/?pane=https://wiki-films.github.io/film-pane.js&uri=http://www.wikidata.org/entity/Q131547207
+    https://solidos.org/docs/browser/?pane=https://wiki-films.github.io/film-pane.js&uri=https://www.wikidata.org/wiki/Special:EntityData/Q131547207.ttl
 
 It is generated from `wikidata-schema.js`, `film.js` and the page's CSS by `node tools/build-pane.mjs`; edit those, then rebuild.
