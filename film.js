@@ -38,10 +38,17 @@ export const MAP = {
   P155: { to: 'wd:P155', as: 'Movie' }, // follows (the film before)
   P156: { to: 'wd:P156', as: 'Movie' }, // followed by (the film after)
   P166: { to: 'award', as: 'Award', max: 8 }, // award received, with the year (P585) when given
-  P1411: { to: 'wd:P1411', as: 'Award', max: 8 } // nominated for
+  P1411: { to: 'wd:P1411', as: 'Award', max: 8 }, // nominated for
+  P272: { to: 'productionCompany', as: 'Organization', max: 3 },
+  P750: { to: 'wd:P750', as: 'Organization', max: 2 }, // distributed by
+  P915: { to: 'wd:P915', as: 'Place', max: 3 }, // filming location
+  P2130: { to: 'wd:P2130', as: 'money' }, // cost (budget)
+  P2142: { to: 'wd:P2142', as: 'money' } // box office
 }
 const SKIP_REVIEWERS = new Set(['Q37312']) // reviewers this project leaves out
-const LINKED = ['Person', 'text', 'Country', 'CreativeWork', 'CreativeWorkSeries', 'Movie', 'Award']
+const LINKED = ['Person', 'text', 'Country', 'CreativeWork', 'CreativeWorkSeries', 'Movie', 'Award', 'Organization', 'Place']
+// a money amount with its currency, when Wikidata gives one of the common ones
+const CURRENCY = { Q4917: '$', Q25224: '£', Q4916: '€', Q8146: '¥', Q41044: '₹' }
 
 export const qid = s => (String(s || '').match(/Q\d+/) || [])[0] || null
 export const label = e => e?.labels?.en?.value || e?.labels?.mul?.value
@@ -79,6 +86,12 @@ export function toMovie (ent, labels = {}) {
     else if (m.as === 'url') movie[m.to] = v(cs[0])
     else if (m.as === 'commons') movie[m.to] = `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(v(cs[0]))}`
     else if (m.as === 'subreddit') sameAs.push(`https://www.reddit.com/r/${v(cs[0])}/`)
+    else if (m.as === 'money') {
+      // the largest figure (box office often has several: domestic, worldwide)
+      const best = cs.map(v).filter(x => x.amount).sort((a, b) => +b.amount - +a.amount)[0]
+      const cur = best && CURRENCY[qid(best.unit)]
+      if (best && cur) movie[m.to] = { '@type': 'MonetaryAmount', value: Math.round(+best.amount), currency: cur }
+    }
     else if (m.as === 'youtube') {
       const t = cs.find(c => c.qualifiers?.P3831?.some(q => q.datavalue?.value?.id === 'Q622550')) // role: trailer
       const c = t || cs[0]
@@ -211,6 +224,8 @@ export function renderFilm (movie, doc = document) {
   const whos = list => list.flatMap((p, i) => i ? [', ', who(p)] : [who(p)])
   const person = (k, v) => v && v.length ? el('div', {}, el('dt', {}, k), el('dd', {}, whos(v))) : null
   const plain = v => people(v).map(p => ({ name: p.name }))
+  // $250 million, £1.2 billion, $900,000
+  const money = m => { if (!m?.value) return ''; const n = m.value; return m.currency + (n >= 1e9 ? (n / 1e9).toFixed(n % 1e9 ? 2 : 0).replace(/\.?0+$/, '') + ' billion' : n >= 1e6 ? (n / 1e6).toFixed(n % 1e6 ? 1 : 0).replace(/\.0$/, '') + ' million' : n.toLocaleString('en')) }
   const film = (k, v) => v && v.length ? el('div', {}, el('dt', {}, k), el('dd', {}, arr(v).flatMap((f, i) => [i ? ', ' : null, el('a', { href: filmHref(f['@id']) }, f.name)]))) : null
   const tr = movie.trailer
   const trailerBox = tr ? el('div', { class: 'wf-trailer', hidden: '' }) : null
@@ -249,6 +264,9 @@ export function renderFilm (movie, doc = document) {
         person('Directed by', dirPeople), person('Written by', people(movie.author)), person('Music by', people(movie.musicBy)),
         person('Based on', plain(movie.isBasedOn)), person('Series', plain(movie.isPartOf)),
         film('Follows', movie['wd:P155']), film('Followed by', movie['wd:P156'])),
+      el('dl', { class: 'wf-people' },
+        person('Studio', plain(movie.productionCompany)), person('Distributor', plain(movie['wd:P750'])),
+        person('Filmed in', plain(movie['wd:P915'])), stat('Budget', money(movie['wd:P2130'])), stat('Box office', money(movie['wd:P2142']))),
       awardsBlock(el, movie),
       cast.length ? el('section', { class: 'wf-block' }, el('h2', {}, 'Cast'),
         el('ul', { class: 'wf-cast' }, people(movie.actor).map(c => el('li', { 'data-q': qid(c['@id']) },
