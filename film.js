@@ -19,6 +19,8 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 export const qid = s => (String(s || '').match(/Q\d+/) || [])[0] || null
 // one of ten cover tones (.tone-N in index.html), the same for a film every time
 export const tone = id => (+String(id).replace(/\D/g, '') || 0) % 10
+// the genre shape on a typographic cover (.wf-m-* in index.html)
+export const motif = g => { const t = g.join(' ').toLowerCase(); return /science|fantasy|space/.test(t) ? 'moon' : /horror|supernatural/.test(t) ? 'eye' : /crime|thriller|action|war|heist/.test(t) ? 'slash' : /comedy|romance|animat|family|musical/.test(t) ? 'dots' : 'sun' }
 const arr = v => v == null ? [] : Array.isArray(v) ? v : [v]
 const names = v => arr(v).map(x => typeof x === 'string' ? x : x?.name).filter(Boolean)
 
@@ -59,7 +61,6 @@ export function renderFilm (movie, doc = document) {
   const sub = reddit ? reddit.replace(/^.*\/r\/([^/]+).*$/, '$1') : null
 
   // cover: a real poster when the Movie has one (Wikidata: a free Commons file), else a typographic one-sheet
-  const motif = g => { const t = g.join(' ').toLowerCase(); return /science|fantasy|space/.test(t) ? 'moon' : /horror|supernatural/.test(t) ? 'eye' : /crime|thriller|action|war|heist/.test(t) ? 'slash' : /comedy|romance|animat|family|musical/.test(t) ? 'dots' : 'sun' }
   const longest = Math.max(6, ...name.split(/\s+/).map(w => w.length))
   const image = arr(movie.image)[0]
   const imgUrl = typeof image === 'string' ? image : image?.url || image?.contentUrl

@@ -19,6 +19,14 @@ Any film from [Wikidata](https://www.wikidata.org/), rendered simply from its ow
 - **Two requests per film:** the entity, then one batched call for the English labels of the people, genres and places it shows.
 - **Light and static:** one HTML file (styles inline), one script and two fonts on GitHub Pages. No CDN, no tracking.
 
+## Films by year
+
+[`year.html?year=2026`](https://wiki-films.github.io/year.html) shows our pick of a year's films (2026 for now), in our chart order, as small covers in the film card's style; click one for its card.
+
+- **The list is ours, the facts are Wikidata's.** `years/<YYYY>.json` holds only Wikidata ids, in order. The page shows the first 20, then 20 more per "Show more", numbered in that order.
+- **Small requests:** each batch of 20 is two Wikidata calls (the films, then the names of their directors and genres). Nothing is retried on its own; if Wikidata is busy the page says so and offers Retry.
+- [`list.js`](list.js): `yearIds(year)` reads the list, `loadFilms(ids, start, 20)` fetches a batch as schema.org `ListItem`s of `Movie`s (built with `wikidata-schema.js`, Wikidata URI as `@id`), `toItemList` makes the `ItemList` embedded in the page as JSON-LD, `renderItems` draws the covers.
+
 Part of a small family of independent projects built on Wikidata: wiki-films, wiki-tv, wiki-music, wiki-books.
 
 ## Not affiliated with Wikimedia

@@ -78,6 +78,10 @@ h1, h2 { font-family: var(--display); font-weight: 600; letter-spacing: -0.015em
 .wf-mark { flex: none; width: 22px; height: 17px; border-radius: 4px; border: 2.5px solid var(--accent); position: relative; }
 .wf-mark::before, .wf-mark::after { content: ""; position: absolute; top: 2px; bottom: 2px; width: 2.5px; background: repeating-linear-gradient(to bottom, var(--accent) 0 2.5px, transparent 2.5px 4.5px); }
 .wf-mark::before { left: 1.5px; } .wf-mark::after { right: 1.5px; }
+.wf-nav { flex: none; font-size: 14px; font-weight: 600; color: var(--ink-2); text-decoration: none; padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
+.wf-nav:hover { background: var(--accent-soft); color: var(--accent-ink); }
+.wf-nav-short { display: none; }
+.wf-nav[aria-current] { color: var(--accent-ink); background: var(--accent-soft); }
 .wf-now { font-family: var(--display); font-weight: 600; color: var(--ink-2); padding-left: 12px; border-left: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
 .wf-search { margin-left: auto; flex: 0 1 340px; min-width: 0; display: flex; align-items: center; position: relative; }
 .wf-search input { width: 100%; min-width: 0; font: inherit; font-size: 15px; padding: 7px 64px 7px 34px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink);
@@ -203,6 +207,9 @@ h1, h2 { font-family: var(--display); font-weight: 600; letter-spacing: -0.015em
 /* ---------- phones ---------- */
 @media (max-width: 700px) {
   .wf-now { display: none; }
+  .wf-nav { padding: 5px 4px; font-size: 13.5px; }
+  .wf-nav-long { display: none; }
+  .wf-nav-short { display: inline; }
   .wf-search { flex: 1 1 auto; }
   .wf-picks-inner { flex-direction: column; align-items: stretch; gap: 8px; padding-right: 0; }
   .wf-picks ol { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-right: 16px; }
@@ -238,6 +245,7 @@ h1, h2 { font-family: var(--display); font-weight: 600; letter-spacing: -0.015em
 <header class="wf-top">
   <div class="wf-wrap wf-top-inner">
     <a class="wf-brand" href="./"><span class="wf-mark" aria-hidden="true"></span>wiki-films</a>
+    <a class="wf-nav" href="year.html"><span class="wf-nav-long">Films by year</span><span class="wf-nav-short">By year</span></a>
     <span class="wf-now" id="now"></span>
     <form class="wf-search" id="f" role="search">
       <input id="q" list="top" autocomplete="off" spellcheck="false" placeholder="A 2026 film, or any Wikidata URI or Q-id" aria-label="Film: pick a 2026 film, or paste a Wikidata URI or Q-id">
