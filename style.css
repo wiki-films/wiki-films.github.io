@@ -300,3 +300,7 @@ h1, h2 { font-family: var(--display); font-weight: 600; letter-spacing: -0.015em
 .wf-awards li small { color: var(--muted); }
 .wf-awards.is-won li { border-color: #e6c46a; background: #fff8e6; }
 .wf-awards.is-won li::before { content: "★ "; color: #b88a00; }
+
+/* cast portraits (free Commons photos), same size as the initials they replace */
+.wf-face { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; flex: none; background: var(--line); }
+.wf-credits a { color: inherit; }

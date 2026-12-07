@@ -119,6 +119,30 @@ export async function get (url, headers) {
   return r.json()
 }
 
+// ---------- photos ----------
+
+export const FREE = /^(CC0|Public domain|PD|CC BY(-SA)? \d|CC BY(-SA)?$)/i
+// up to 50 Wikidata people → { Qid: { src, page, author, licence } } for those with a free Commons photo (two requests)
+export async function loadFaces (qids, width = 96) {
+  if (!qids.length) return {}
+  const e = await get(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${qids.slice(0, 50).join('|')}&props=claims&format=json&origin=*`)
+  const fileOf = {}
+  for (const [q, ent] of Object.entries(e.entities || {})) { const f = claims(ent, 'P18')[0]?.mainsnak.datavalue.value; if (f) fileOf[q] = f }
+  const files = [...new Set(Object.values(fileOf))]
+  if (!files.length) return {}
+  const c = await get(`https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent(files.map(f => 'File:' + f).join('|'))}&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=${width}&format=json&origin=*`)
+  const norm = t => t.replace(/_/g, ' ').replace(/^File:/, '').toLowerCase()
+  const byFile = {}
+  for (const p of Object.values(c.query?.pages || {})) {
+    const ii = p.imageinfo?.[0]; if (!ii) continue
+    const meta = k => ii.extmetadata?.[k]?.value || ''
+    if (!(FREE.test(meta('LicenseShortName')) || FREE.test(meta('License')))) continue
+    const author = meta('Artist').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim()
+    byFile[norm(p.title)] = { src: ii.thumburl || ii.url, page: ii.descriptionurl, author: author.length > 60 ? author.slice(0, 58) + '…' : author || 'unknown', licence: meta('LicenseShortName') }
+  }
+  return Object.fromEntries(Object.entries(fileOf).map(([q, f]) => [q, byFile[norm(f)]]).filter(([, v]) => v))
+}
+
 // ---------- drawing ----------
 
 // one of ten cover tones (.tone-N), the same for a film every time
@@ -196,7 +220,7 @@ export function renderFilm (movie, doc = document) {
     trailerBox.hidden = false; trailerBox.scrollIntoView({ behavior: 'smooth', block: 'center' })
   })
 
-  return el('article', { class: `wf-film tone-${tone(id)}`, 'data-wikidata': id || null },
+  const article = el('article', { class: `wf-film tone-${tone(id)}`, 'data-wikidata': id || null },
     el('section', { class: 'wf-hero' }, el('div', { class: 'wf-wrap wf-hero-inner' }, cover,
       el('div', { class: 'wf-hero-text' },
         el('p', { class: 'wf-eyebrow' }, ['Film', year, countries.slice(0, 2).join(', ') + (countries.length > 2 ? ' +' + (countries.length - 2) : '')].filter(Boolean).join(' · ')),
@@ -227,10 +251,32 @@ export function renderFilm (movie, doc = document) {
         film('Follows', movie['wd:P155']), film('Followed by', movie['wd:P156'])),
       awardsBlock(el, movie),
       cast.length ? el('section', { class: 'wf-block' }, el('h2', {}, 'Cast'),
-        el('ul', { class: 'wf-cast' }, people(movie.actor).map(c => el('li', {},
+        el('ul', { class: 'wf-cast' }, people(movie.actor).map(c => el('li', { 'data-q': qid(c['@id']) },
           el('span', { class: 'wf-ini', 'aria-hidden': 'true' }, c.name.split(/\s+/).map(w => w[0]).filter(Boolean).slice(0, 2).join('')), el('span', {}, who(c))))),
-        el('p', { class: 'wf-note' }, 'In Wikidata’s order, not billing order.')) : null,
+        el('p', { class: 'wf-note' }, 'In Wikidata’s order, not billing order.'), el('p', { class: 'wf-note wf-credits', hidden: '' })) : null,
       el('p', { class: 'wf-foot' }, 'Data from Wikidata (CC0)', id ? [', item ', el('a', { href: 'https://www.wikidata.org/wiki/' + id }, id)] : null, '.')))
+  addFaces(article, el)
+  return article
+}
+
+// free Commons portraits on the cast cards, credited; the initials stay when there is no free photo or a request fails
+function addFaces (article, el) {
+  const items = [...article.querySelectorAll('.wf-cast li[data-q]')]
+  const qids = items.map(li => li.dataset.q).filter(Boolean)
+  if (!qids.length || typeof fetch !== 'function') return
+  loadFaces(qids).then(faces => {
+    const credits = []
+    for (const li of items) {
+      const f = faces[li.dataset.q]; if (!f) continue
+      const ini = li.querySelector('.wf-ini'); if (!ini) continue
+      const img = el('img', { class: 'wf-face', src: f.src, alt: '', loading: 'lazy', title: `Photo: ${f.author}, ${f.licence}` })
+      img.addEventListener('error', () => img.replaceWith(ini))
+      ini.replaceWith(img)
+      credits.push(el('a', { href: f.page }, `${li.textContent.trim()}: ${f.author}, ${f.licence}`))
+    }
+    const line = article.querySelector('.wf-credits')
+    if (line && credits.length) { line.append('Photos via Wikimedia Commons: ', ...credits.flatMap((a, i) => i ? ['; ', a] : [a])); line.hidden = false }
+  }).catch(() => {})
 }
 
 // ---------- the SolidOS pane ----------
