@@ -90,6 +90,15 @@ h1, h2 { font-family: var(--display); font-weight: 600; letter-spacing: -0.015em
 .wf-pick[aria-current] { background: var(--ink); border-color: var(--ink); color: #fff; }
 .wf-pick[aria-current] .wf-pick-n { background: #fff; color: var(--ink); }
 
+/* genre motif on the typographic cover: one bold shape, CSS only */
+.wf-p-motif { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.wf-poster-type > span:not(.wf-p-motif) { position: relative; z-index: 1; }
+.wf-m-moon { background: radial-gradient(circle at 72% 26%, rgba(255,255,255,.9) 0 13%, transparent 13.5%), radial-gradient(ellipse 30% 5% at 72% 26%, transparent 70%, rgba(255,255,255,.55) 72% 80%, transparent 82%); }
+.wf-m-slash { background: linear-gradient(118deg, transparent 52%, rgba(255,255,255,.85) 52% 56%, transparent 56% 60%, rgba(0,0,0,.35) 60% 66%, transparent 66%); }
+.wf-m-eye { background: radial-gradient(circle at 50% 24%, rgba(0,0,0,.55) 0 6%, rgba(255,255,255,.88) 6.5% 13%, transparent 13.5% 17%, rgba(255,255,255,.35) 17.5% 18.5%, transparent 19%); }
+.wf-m-dots { background: radial-gradient(circle at 64% 24%, rgba(255,255,255,.85) 0 11%, transparent 11.5%), radial-gradient(circle at 80% 32%, rgba(0,0,0,.3) 0 9%, transparent 9.5%); }
+.wf-m-sun { background: radial-gradient(circle at 70% 28%, rgba(255,255,255,.8) 0 15%, transparent 15.5%); }
+
 /* ---------- hero ---------- */
 .wf-hero { background:
   radial-gradient(90% 120% at 0% 0%, hsl(var(--hue) 50% 90% / .9) 0%, transparent 62%),

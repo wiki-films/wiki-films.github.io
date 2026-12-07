@@ -73,11 +73,14 @@ export function renderFilm ({ id, entity: ent, labels: L }, doc = document) {
 
   // cover: a real poster when Wikidata has one on Commons (P3383, mostly older films), else a typographic one-sheet
   const poster = vals(ent, P.poster)[0]?.mainsnak.datavalue.value
+  // one bold shape per genre, Saul Bass style (CSS only, see .wf-m-* in index.html)
+  const motif = g => { const t = g.join(' ').toLowerCase(); return /science|fantasy|space/.test(t) ? 'moon' : /horror|supernatural/.test(t) ? 'eye' : /crime|thriller|action|war|heist/.test(t) ? 'slash' : /comedy|romance|animat|family|musical/.test(t) ? 'dots' : 'sun' }
   const longest = Math.max(6, ...name.split(/\s+/).map(w => w.length))
   const cover = poster
     ? el('figure', { class: 'wf-poster wf-poster-photo' },
       el('img', { src: `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(poster)}?width=440`, alt: 'Poster: ' + name, loading: 'lazy' }))
     : el('div', { class: 'wf-poster wf-poster-type', role: 'img', 'aria-label': `${name}${year ? ', ' + year : ''}${directors[0] ? ', directed by ' + directors[0] : ''}` },
+      el('span', { class: 'wf-p-motif wf-m-' + motif(genres), 'aria-hidden': 'true' }),
       el('span', { class: 'wf-p-kicker', 'aria-hidden': 'true' }, ['Film', year].filter(Boolean).join(' · ')),
       el('span', { class: 'wf-p-title', style: `--tl:${longest}`, 'aria-hidden': 'true' }, name),
       el('span', { class: 'wf-p-foot', 'aria-hidden': 'true' }, directors[0] || 'Wikidata ' + id))
