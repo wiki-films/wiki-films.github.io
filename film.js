@@ -176,6 +176,7 @@ export const typeCover = (el, name, year, foot, genres = []) => [
   el('span', { class: 'wf-p-title', style: `--tl:${Math.max(6, ...name.split(/\s+/).map(w => w.length))}` }, name),
   el('span', { class: 'wf-p-foot' }, foot)]
 export const filmHref = uri => (SITE.origin === globalThis.location?.origin ? SITE.pathname : SITE.href) + 'index.html?uri=' + uri
+export const seriesHref = uri => (SITE.origin === globalThis.location?.origin ? SITE.pathname : SITE.href) + 'series.html?uri=' + uri
 export const personHref = uri => (SITE.origin === globalThis.location?.origin ? SITE.pathname : SITE.href) + 'person.html?uri=' + uri
 const arr = v => v == null ? [] : Array.isArray(v) ? v : [v]
 const names = v => arr(v).map(x => typeof x === 'string' ? x : x?.name).filter(Boolean)
@@ -224,6 +225,7 @@ export function renderFilm (movie, doc = document) {
   const whos = list => list.flatMap((p, i) => i ? [', ', who(p)] : [who(p)])
   const person = (k, v) => v && v.length ? el('div', {}, el('dt', {}, k), el('dd', {}, whos(v))) : null
   const plain = v => people(v).map(p => ({ name: p.name }))
+  const seriesLine = v => v && arr(v).length ? el('div', {}, el('dt', {}, 'Series'), el('dd', {}, arr(v).flatMap((s, i) => [i ? ', ' : null, /wikidata\.org\/entity\/Q\d+$/.test(s['@id'] || '') ? el('a', { href: seriesHref(s['@id']) }, s.name) : s.name]))) : null
   // $250 million, £1.2 billion, $900,000
   const money = m => { if (!m?.value) return ''; const n = m.value; return m.currency + (n >= 1e9 ? (n / 1e9).toFixed(n % 1e9 ? 2 : 0).replace(/\.?0+$/, '') + ' billion' : n >= 1e6 ? (n / 1e6).toFixed(n % 1e6 ? 1 : 0).replace(/\.0$/, '') + ' million' : n.toLocaleString('en')) }
   const film = (k, v) => v && v.length ? el('div', {}, el('dt', {}, k), el('dd', {}, arr(v).flatMap((f, i) => [i ? ', ' : null, el('a', { href: filmHref(f['@id']) }, f.name)]))) : null
@@ -262,7 +264,7 @@ export function renderFilm (movie, doc = document) {
         stat('Language', names(movie.inLanguage).join(', ')), stat('Country', countries[0], countries.length > 1 ? 'and ' + countries.slice(1).join(', ') : '')),
       el('dl', { class: 'wf-people' },
         person('Directed by', dirPeople), person('Written by', people(movie.author)), person('Music by', people(movie.musicBy)),
-        person('Based on', plain(movie.isBasedOn)), person('Series', plain(movie.isPartOf)),
+        person('Based on', plain(movie.isBasedOn)), seriesLine(movie.isPartOf),
         film('Follows', movie['wd:P155']), film('Followed by', movie['wd:P156'])),
       el('dl', { class: 'wf-people' },
         person('Studio', plain(movie.productionCompany)), person('Distributor', plain(movie['wd:P750'])),

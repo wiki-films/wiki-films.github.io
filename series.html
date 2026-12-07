@@ -1,0 +1,89 @@
+<!doctype html>
+<!-- wiki-films. SPDX-License-Identifier: AGPL-3.0-or-later. Copyright (c) 2026 Melvin Carvalho -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Series · wiki-films</title>
+<meta name="description" content="A film series from Wikidata, its films in order. Independent; not affiliated with Wikimedia.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="wiki-films">
+<meta property="og:title" content="wiki-films: film series">
+<meta property="og:description" content="A film series from Wikidata, its films in order.">
+<meta property="og:image" content="https://wiki-films.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light">
+<link rel="preload" href="fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body class="wf-lists">
+<header class="wf-top">
+  <div class="wf-wrap wf-top-inner">
+    <a class="wf-brand" href="./"><span class="wf-mark" aria-hidden="true"></span>wiki-films</a>
+    <a class="wf-nav" href="year.html"><span class="wf-nav-long">Films by year</span><span class="wf-nav-short">By year</span></a>
+    <form class="wf-search" role="search" action="index.html">
+      <input name="uri" autocomplete="off" spellcheck="false" placeholder="Wikidata Q-id or URI" aria-label="Film: a Wikidata URI or Q-id">
+      <button>Show</button>
+    </form>
+  </div>
+</header>
+<main>
+  <section class="wf-year"><div class="wf-wrap wf-year-inner"><div><p class="wf-eyebrow">Film series</p><h1 id="title">Series</h1><p class="wf-line" id="sub">Its films in order, live from Wikidata.</p></div></div></section>
+  <div class="wf-wrap">
+    <div id="out"></div>
+    <details class="wf-raw" id="rawld" hidden>
+      <summary>schema.org <small>the series as JSON-LD</small></summary>
+      <pre id="ldjson"></pre>
+    </details>
+  </div>
+</main>
+<footer class="wf-wrap">
+  <div class="wf-footer">
+    <p>An independent project, not affiliated with or endorsed by the Wikimedia Foundation. Each series is read live from <a href="https://www.wikidata.org/">Wikidata</a> (CC0).</p>
+    <p>Code: <a href="LICENSE">AGPL-3.0-or-later</a>, <a href="list.js">list.js</a> and <a href="film.js">film.js</a>. Fonts: Fraunces and Inter, <a href="fonts/OFL-Inter.txt">SIL OFL 1.1</a>.</p>
+  </div>
+</footer>
+<script type="module">
+// SPDX-License-Identifier: AGPL-3.0-or-later. Copyright (c) 2026 Melvin Carvalho
+// A film series: its films (Wikidata P179 "part of the series"), in series order (P1545 ordinal, else release date).
+// Three small requests: the films in the series (SPARQL), then their facts and names (as on the year page).
+import { loadFilms, renderItems } from './list.js'
+import { qid, get, label, WD } from './film.js'
+const $ = id => document.getElementById(id)
+const out = $('out')
+const message = (cls, ...lines) => { const d = document.createElement('div'); d.className = cls; for (const l of lines) { const p = document.createElement('p'); p.append(...[l].flat()); d.append(p) } return d }
+const id = qid(new URLSearchParams(location.search).get('uri')) || 'Q187096'
+history.replaceState(null, '', '?uri=http://www.wikidata.org/entity/' + id)
+
+async function show () {
+  out.replaceChildren(message('wf-wait', 'Loading the series from Wikidata…'))
+  try {
+    const q = `SELECT ?film (MIN(?d) AS ?date) (SAMPLE(?o) AS ?ord) WHERE { ?film p:P179 ?st . ?st ps:P179 wd:${id} . OPTIONAL { ?st pq:P1545 ?o } OPTIONAL { ?film wdt:P577 ?d } } GROUP BY ?film`
+    const [r, s] = await Promise.all([
+      get('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q), { accept: 'application/sparql-results+json' }),
+      get(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&origin=*&languages=en|mul&props=labels|descriptions&ids=${id}`)
+    ])
+    const series = s.entities?.[id]
+    const name = label(series) || id
+    $('title').textContent = name; document.title = name + ' · wiki-films'
+    if (series?.descriptions?.en?.value) $('sub').textContent = series.descriptions.en.value[0].toUpperCase() + series.descriptions.en.value.slice(1)
+    const rows = r.results.bindings.map(b => ({ id: qid(b.film.value), ord: parseFloat(b.ord?.value), date: b.date?.value || '9999' }))
+    rows.sort((a, b) => (isNaN(a.ord) || isNaN(b.ord) ? 0 : a.ord - b.ord) || a.date.localeCompare(b.date))
+    if (!rows.length) { out.replaceChildren(message('wf-note', `Wikidata lists no films in ${name}.`)); return }
+    const items = await loadFilms(rows.map(x => x.id), 0, 50)
+    const grid = Object.assign(document.createElement('ol'), { className: 'wf-grid' })
+    grid.append(...renderItems(items))
+    out.replaceChildren(grid, message('wf-note', `The films Wikidata places in ${name}, in series order. Click a cover for the film’s card.`))
+    const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'CreativeWorkSeries', '@id': WD + id, name, hasPart: items.map(i => i.item) }, null, 2)
+    $('ldjson').textContent = ld; $('rawld').hidden = false
+  } catch (e) {
+    const retry = Object.assign(document.createElement('button'), { type: 'button', className: 'wf-retry', textContent: 'Retry', onclick: show })
+    out.replaceChildren(message('wf-err', `Wikidata could not answer just now (${e.message}).`, [retry]))
+  }
+}
+show()
+</script>
+</body>
+</html>
