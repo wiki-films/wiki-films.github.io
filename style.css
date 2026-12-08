@@ -309,3 +309,7 @@ h1, h2 { font-family: var(--display); font-weight: 600; letter-spacing: -0.015em
 .wf-prop { font: 500 10.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0; text-transform: none; color: var(--muted); text-decoration: none; opacity: .45; vertical-align: middle; }
 dt:hover .wf-prop, h2:hover .wf-prop, .wf-prop:focus { opacity: 1; text-decoration: underline; }
 @media (hover: none) { .wf-prop { opacity: .7; } }
+
+/* what Wikidata lacks for this film, with a link to add it */
+.wf-missing { margin: 18px 0 0; padding: 10px 14px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: 14px; }
+.wf-missing a { color: var(--ink, inherit); font-weight: 600; }

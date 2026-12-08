@@ -274,6 +274,7 @@ export function renderFilm (movie, doc = document) {
         el('ul', { class: 'wf-cast' }, people(movie.actor).map(c => el('li', { 'data-q': qid(c['@id']) },
           el('span', { class: 'wf-ini', 'aria-hidden': 'true' }, c.name.split(/\s+/).map(w => w[0]).filter(Boolean).slice(0, 2).join('')), el('span', {}, who(c))))),
         el('p', { class: 'wf-note' }, 'In Wikidata’s order, not billing order.'), el('p', { class: 'wf-note wf-credits', hidden: '' })) : null,
+      missingNote(el, movie, id),
       el('p', { class: 'wf-foot' }, 'Data from Wikidata (CC0)', id ? [', item ', el('a', { href: 'https://www.wikidata.org/wiki/' + id }, id)] : null, '.')))
   propLinks(article, el)
   addFaces(article, el)
@@ -288,6 +289,17 @@ function propLinks (article, el) {
     t.title = 'From Wikidata property ' + p
     t.append(' ', el('a', { class: 'wf-prop', href: 'https://www.wikidata.org/wiki/Property:' + p }, p))
   }
+}
+
+// facts Wikidata doesn't have yet for this film, with a link to add them there (anyone can edit Wikidata)
+function missingNote (el, movie, id) {
+  const has = v => Array.isArray(v) ? v.length > 0 : v != null && v !== ''
+  const gaps = [['cast', movie.actor], ['director', movie.director], ['release date', movie.datePublished], ['runtime', movie.duration],
+    ['awards', has(movie.award) || has(movie['wd:P1411']) ? 1 : null], ['budget', movie['wd:P2130']], ['box office', movie['wd:P2142']], ['trailer', movie.trailer]]
+    .filter(([, v]) => !has(v)).map(([k]) => k)
+  if (!id || !gaps.length) return null
+  return el('p', { class: 'wf-missing' }, 'Missing here: ' + gaps.join(', ') + '. ',
+    el('a', { href: 'https://www.wikidata.org/wiki/' + id }, gaps.length > 1 ? 'Add them on Wikidata' : 'Add it on Wikidata'), gaps.length > 1 ? ' and they appear here.' : ' and it appears here.')
 }
 
 // free Commons portraits on the cast cards, credited; the initials stay when there is no free photo or a request fails
